@@ -19,13 +19,13 @@ def callable(*args, complex=False, jit=True, parameterized=False, vectorized=Fal
 
                 def wrapper_callable(x, n, domain_index, res, parameters):
                     """Call the wrapped callable."""
-                    f(x, n, domain_index, res, parameters)
+                    pass
 
             else:
 
                 def wrapper_callable(x, n, domain_index, res, parameters):
                     """Call the wrapped callable."""
-                    f(x, n, domain_index, res)
+                    pass
 
             wrapper_callable.bempp_type = "complex" if complex else "real"
             wrapper_callable.bempp_vectorized = True
@@ -53,15 +53,13 @@ def callable(*args, complex=False, jit=True, parameterized=False, vectorized=Fal
 
                     def wrapper_callable(x, n, domain_index, res, parameters):
                         """Call using object mode."""
-                        with _numba.objmode():
-                            f(x, n, domain_index, res, parameters)
+                        pass
 
                 else:
 
                     def wrapper_callable(x, n, domain_index, res, parameters):
                         """Call using object mode."""
-                        with _numba.objmode():
-                            f(x, n, domain_index, res)
+                        pass
 
             else:
                 f_jit = _numba.njit(signature)(f)
@@ -69,13 +67,13 @@ def callable(*args, complex=False, jit=True, parameterized=False, vectorized=Fal
 
                     def wrapper_callable(x, n, domain_index, res, parameters):
                         """Call a wrapped function."""
-                        f_jit(x, n, domain_index, res, parameters)
+                        pass
 
                 else:
 
                     def wrapper_callable(x, n, domain_index, res, parameters):
                         """Call a wrapped function."""
-                        f_jit(x, n, domain_index, res)
+                        pass
 
             njit_wrapper = _numba.njit(signature_parameterized)(wrapper_callable)
 
@@ -331,7 +329,7 @@ class GridFunction(object):
     @property
     def space(self):
         """Return space."""
-        return self._space
+        pass
 
     @property
     def dtype(self):
@@ -344,12 +342,12 @@ class GridFunction(object):
     @property
     def parameters(self):
         """Return parameters."""
-        return self._parameters
+        pass
 
     @property
     def dual_space(self):
         """Return dual space."""
-        return self._dual_space
+        pass
 
     @property
     def representation(self):
@@ -360,27 +358,17 @@ class GridFunction(object):
         domain space return 'primal'. If the function is given by its
         projections return 'dual'.
         """
-        return self._representation
+        pass
 
     @property
     def coefficients(self):
         """Return coefficient vector."""
-        if self._coefficients is None:
-            from bempp_cl.api.utils.helpers import get_inverse_mass_matrix
-
-            op = get_inverse_mass_matrix(self.space, self.dual_space)
-            self._coefficients = op @ self._projections
-            self._representation = "primal"
-
-        return self._coefficients
+        pass
 
     @property
     def grid_coefficients(self):
         """Return grid coefficients."""
-        if self._grid_coefficients is None:
-            self._grid_coefficients = self.space.dof_transformation @ self.coefficients
-
-        return self._grid_coefficients
+        pass
 
     @property
     def real(self):
@@ -423,7 +411,7 @@ class GridFunction(object):
     @property
     def component_count(self):
         """Return number of components."""
-        return self.space.codomain_dimension
+        pass
 
     def projections(self, dual_space=None):
         """
@@ -454,11 +442,7 @@ class GridFunction(object):
 
     def project_to_space(self, space):
         """Return an L^2 projection on another space."""
-        from bempp_cl.api.utils.helpers import get_mass_matrix
-
-        ident = get_mass_matrix(self.space, space)
-
-        return GridFunction(space, projections=ident @ self.coefficients)
+        pass
 
     def plot(self, mode=None, transformation=None):
         """
@@ -482,9 +466,7 @@ class GridFunction(object):
             with the same number of dimensions as before.
 
         """
-        from bempp_cl.api.external.viewers import visualize
-
-        visualize(self, mode, transformation)
+        pass
 
     def evaluate(self, element_index, local_coordinates):
         """Evaluate grid function on a single element."""
@@ -535,33 +517,11 @@ class GridFunction(object):
 
     def integrate(self):
         """Integrate grid function over a grid."""
-        from bempp_cl.api.integration.triangle_gauss import rule
-
-        points, weights = rule(self._parameters.quadrature.regular)
-
-        return _integrate(
-            self.grid_coefficients,
-            self.space.grid.data("double"),
-            self.space.support_elements,
-            self.space.local2global,
-            self.space.local_multipliers,
-            self.space.normal_multipliers,
-            self.space.numba_evaluate,
-            self.space.shapeset.evaluate,
-            points,
-            weights,
-            self.component_count,
-            self.space.number_of_shape_functions,
-        )
+        pass
 
     def l2_norm(self):
         """Calculate the L^2 norm of the function."""
-        import numpy as np
-
-        # L2-Norm on the whole space
-        mass = self.space.mass_matrix()
-        vec = self.coefficients
-        return np.sqrt(np.abs(vec.conjugate().T.dot(mass.dot(vec))))
+        pass
 
     def __add__(self, other):
         """Add two grid functions."""
@@ -630,29 +590,17 @@ class GridFunction(object):
     @classmethod
     def from_random(cls, space):
         """Create a random grid function normalized to unit norm."""
-        from numpy.random import randn
-
-        ndofs = space.global_dof_count
-        fun = cls(space, coefficients=randn(ndofs))
-        return fun / fun.l2_norm()
+        pass
 
     @classmethod
     def from_ones(cls, space):
         """Create a grid function with all coefficients set to one."""
-        from numpy import ones
-
-        ndofs = space.global_dof_count
-
-        return cls(space, coefficients=ones(ndofs))
+        pass
 
     @classmethod
     def from_zeros(cls, space):
         """Create a grid function with all coefficients set to one."""
-        from numpy import zeros
-
-        ndofs = space.global_dof_count
-
-        return cls(space, coefficients=zeros(ndofs))
+        pass
 
     # @classmethod
     # def from_grid_interpolation(cls, grid, mode, callable):
@@ -711,33 +659,7 @@ def _integrate(
     number_of_shape_functions,
 ):
     """Integrate a grid function over a grid."""
-    result = _np.zeros(codomain_dimension, dtype=coefficients.dtype)
-
-    for index in support_elements:
-        element_vals = evaluate_on_element(
-            index,
-            shapeset_evaluate,
-            points,
-            grid_data,
-            local_multipliers,
-            normal_multipliers,
-        )
-
-        result += (
-            _np.sum(
-                _np.sum(
-                    (element_vals * weights)
-                    * (coefficients[local2global[index]] * local_multipliers[index]).reshape(
-                        number_of_shape_functions, 1
-                    ),
-                    axis=-1,
-                ),
-                axis=-1,
-            )
-            * grid_data.integration_elements[index]
-        )
-
-    return result
+    pass
 
 
 @_numba.njit

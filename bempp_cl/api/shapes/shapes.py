@@ -25,20 +25,7 @@ def get_gmsh_file():
 
 def __generate_grid_from_gmsh_string(gmsh_string):
     """Return a grid from a string containing a gmsh mesh."""
-    import os
-    import tempfile
-    import bempp_cl.api
-
-    if bempp_cl.api.mpi_rank == 0:
-        # First create the grid.
-        handle, fname = tempfile.mkstemp(suffix=".msh", dir=bempp_cl.api.TMP_PATH, text=True)
-        with os.fdopen(handle, "w") as f:
-            f.write(gmsh_string)
-    grid = bempp_cl.api.import_grid(fname)
-    bempp_cl.api.mpi_comm.Barrier()
-    if bempp_cl.api.mpi_rank == 0:
-        os.remove(fname)
-    return grid
+    pass
 
 
 def __generate_grid_from_geo_string(geo_string):
@@ -458,47 +445,7 @@ def rectangle_with_hole(a=1, b=1, hole_radius=0.2, h=0.1):
         Element size.
 
     """
-    stub = """
-    Point(1) = {-a / 2., -b / 2., 0, cl};
-    Point(2) = {a / 2., -b / 2., 0, cl};
-    Point(3) = {a / 2., b / 2., 0, cl};
-    Point(4) = {-a / 2., b / 2., 0, cl};
-    Line(1) = {1, 2};
-    Line(2) = {2, 3};
-    Line(3) = {3, 4};
-    Line(4) = {4, 1};
-    Point(5) = {0, 0, 0, cl};
-    Point(6) = {r, 0, 0, cl};
-    Point(7) = {0, r, 0, cl};
-    Point(8) = {-r, 0, 0, cl};
-    Point(9) = {0, -r, 0, cl};
-    Circle(5) = {6, 5, 7};
-    Circle(6) = {7, 5, 8};
-    Circle(7) = {8, 5, 9};
-    Circle(8) = {9, 5, 6};
-    Line Loop(9) = {1, 2, 3, 4};
-    Line Loop(10) = {5, 6, 7, 8};
-    Plane Surface(11) = {9, 10};
-    Mesh.Algorithm = 6;
-    """
-
-    geometry = (
-        "a = "
-        + str(a)
-        + ";\n"
-        + "b = "
-        + str(b)
-        + ";\n"
-        + "r = "
-        + str(hole_radius)
-        + ";\n"
-        + "cl = "
-        + str(h)
-        + ";\n"
-        + stub
-    )
-
-    return __generate_grid_from_geo_string(geometry)
+    pass
 
 
 def reentrant_cube(h=0.1, refinement_factor=0.2):

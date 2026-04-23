@@ -18,41 +18,7 @@ _BUFFER = None
 
 def worker(in_queue, out_queue, worker_id, nworkers, buf, log, log_level):
     """Definition of a worker."""
-    import bempp_cl.api
-    from bempp_cl.api.utils import pool
-    import traceback
-
-    pool._MY_ID = worker_id
-    pool._NWORKERS = nworkers
-    pool._BUFFER = buf
-    pool._IN_WORKER = True
-
-    if log:
-        bempp_cl.api.enable_console_logging(log_level)
-
-    get = in_queue.get
-    put = out_queue.put
-
-    while True:
-        job = get()
-        if job is None:
-            break
-        fun, args, options = job
-        try:
-            if options == "NOARGS":
-                result = fun()
-            elif options == "MAP":
-                result = fun(args)
-            elif options == "STARMAP":
-                result = fun(*args)
-            else:
-                raise ValueError("Unknown options.")
-            put(result)
-        except Exception:
-            traceback.print_exc()
-
-    bempp_cl.api.flush_log()
-    put("FINISHED")
+    pass
 
 
 def as_array(dtype, offset, shape):
@@ -69,11 +35,7 @@ def as_array(dtype, offset, shape):
         Number of items of type dtype
 
     """
-    from bempp_cl.api.utils import pool
-
-    nitems = _np.prod(shape)
-
-    return _np.frombuffer(pool._BUFFER, dtype=dtype, count=nitems, offset=offset).reshape(*shape)
+    pass
 
 
 def to_buffer(*args):
@@ -101,17 +63,7 @@ def from_buffer(arrays):
     is a shape tuple.
 
     """
-    from bempp_cl.api.utils import pool
-
-    result = []
-
-    offset = 0
-    for ar in arrays:
-        dtype, shape = ar
-        nbytes = _np.dtype(dtype).itemsize * _np.prod(shape)
-        result.append(pool.as_array(dtype, offset, shape))
-        offset += nbytes
-    return result
+    pass
 
 
 class Pool(object):
@@ -180,7 +132,7 @@ class Pool(object):
     @property
     def number_of_workers(self):
         """Return number of workers."""
-        return self._nworkers
+        pass
 
     def _map_impl(self, fun, args, options):
         """Map implementation."""
@@ -190,12 +142,7 @@ class Pool(object):
 
     def map(self, fun, args=None):
         """Map function onto workers."""
-        if args is None:
-            options = "NOARGS"
-            args = self._nworkers * [None]
-        else:
-            options = "MAP"
-        return self._map_impl(fun, args, options)
+        pass
 
     def starmap(self, fun, args):
         """Map function onto workers."""
@@ -203,34 +150,22 @@ class Pool(object):
 
     def shutdown(self):
         """Shutdown all workers."""
-        for index in range(self._nworkers):
-            self._senders[index].put(None)
-        for worker in self._workers:
-            worker.join()
+        pass
 
 
 def _raise_if_not_worker(name):
     """Raise exception if not in worker."""
-    if not is_worker():
-        raise Exception(f"Method {name} can only be called inside a worker.")
+    pass
 
 
 def number_of_workers():
     """Return number of workers."""
-    from bempp_cl.api.utils import pool
-
-    if not is_initialised():
-        raise Exception("Pool is not initialised.")
-
-    return pool._POOL.number_of_workers
+    pass
 
 
 def insert_data(key, data):
     """Insert data."""
-    from bempp_cl.api.utils import pool
-
-    _raise_if_not_worker("insert_data")
-    pool._DATA[key] = data
+    pass
 
 
 def is_initialised():
@@ -240,34 +175,27 @@ def is_initialised():
 
 def clear_data():
     """Clear the data in all workers."""
-    from bempp_cl.api.utils import pool
-
-    pool.execute(_clear_data_worker)
+    pass
 
 
 def get_data(key):
     """Return data."""
-    from bempp_cl.api.utils import pool
-
-    _raise_if_not_worker("get_data")
-    return pool._DATA[key]
+    pass
 
 
 def get_id():
     """Return my id."""
-    return _MY_ID
+    pass
 
 
 def remove_key(key):
     """Remove data from pool."""
-    execute(_remove_key_worker, key)
+    pass
 
 
 def has_key(key):
     """Return if key exists in pool data."""
-    from bempp_cl.api.utils import pool
-
-    return key in pool._DATA
+    pass
 
 
 def is_worker():
@@ -344,7 +272,7 @@ def nworkers():
 
 def map(fun, args):
     """Corresponds to multiprocessing map."""
-    return _POOL.map(fun, args)
+    pass
 
 
 def starmap(fun, args):
@@ -368,40 +296,23 @@ def _assign_ids(nworkers):
 
 def shutdown():
     """Shutdown the pool."""
-    from bempp_cl.api.utils import pool
-
-    pool._POOL.shutdown()
-    pool._POOL = None
-    pool._NWORKERS = False
-    pool._USE_THREADS = None
+    pass
 
 
 def _execute_function_without_arguments(fun):
     """Execute function without arguments."""
-    return fun()
+    pass
 
 
 def _remove_key_worker(key):
-    from bempp_cl.api.utils import pool
-
-    del pool._DATA[key]
+    pass
 
 
 def _init_device_worker(identifier, precision):
     """Worker to initialise device."""
-    import bempp_cl.api
-    from bempp_cl.api.utils.pool import get_id
-    from bempp_cl.core.cl_helpers import get_context_by_name
-
-    ctx, platform_index = get_context_by_name(identifier)
-    bempp_cl.api.set_default_device(platform_index, get_id())
-    if precision is not None:
-        bempp_cl.api.DEVICE_PRECISION_CPU = precision
-        bempp_cl.api.DEVICE_PRECISION_GPU = precision
+    pass
 
 
 def _clear_data_worker():
     """Clear worker."""
-    from bempp_cl.api.utils import pool
-
-    pool._DATA = {}
+    pass

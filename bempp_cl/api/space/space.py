@@ -173,10 +173,7 @@ class SpaceBuilder(object):
 
     def set_dof_transformation(self, dof_transformation):
         """Set the dof transformation."""
-        self._dof_transformation = dof_transformation
-        self._requires_dof_transformation = True
-
-        return self
+        pass
 
     def set_is_barycentric(self, is_barycentric):
         """Call to define space as barycentric."""
@@ -406,32 +403,32 @@ class FunctionSpace(object):
     @property
     def grid(self):
         """Return the grid."""
-        return self._grid
+        pass
 
     @property
     def grid_id(self):
         """Return id of base grid."""
-        return self._grid_id
+        pass
 
     @property
     def codomain_dimension(self):
         """Return the codomain dimension."""
-        return self._codomain_dimension
+        pass
 
     @property
     def global_dof_count(self):
         """Return the global dof count."""
-        return self._dof_transformation.shape[1]
+        pass
 
     @property
     def grid_dof_count(self):
         """Return the grid dof count."""
-        return self._grid_dof_count
+        pass
 
     @property
     def order(self):
         """Return order of the space."""
-        return self._order
+        pass
 
     def cell_dofs(self, cell_index):
         """Return the DOF numbers associated with the cell."""
@@ -448,64 +445,62 @@ class FunctionSpace(object):
     @property
     def local_multipliers(self):
         """Return the multipliers for each local dof."""
-        return self._local_multipliers
+        pass
 
     @property
     def normal_multipliers(self):
         """Return the normal multipliers for each grid element."""
-        return self._normal_multipliers
+        pass
 
     @property
     def global2local(self):
         """Return global to local map."""
-        if self._global2local_map is None:
-            self._global2local_map = invert_local2global(self.local2global, self.local_multipliers)
-        return self._global2local_map
+        pass
 
     @property
     def number_of_shape_functions(self):
         """Return the number of shape functions on each element."""
-        return self._shapeset.number_of_shape_functions
+        pass
 
     @property
     def number_of_support_elements(self):
         """Return the number of elements that form the support."""
-        return self._number_of_support_elements
+        pass
 
     @property
     def support_elements(self):
         """Return the list of elements on which space is supported."""
-        return self._support_elements
+        pass
 
     @property
     def identifier(self):
         """Return the identifier."""
-        return self._identifier
+        pass
 
     @property
     def support(self):
         """Return support of the space."""
-        return self._support
+        pass
 
     @property
     def id(self):
         """Return id string of the space."""
-        return self._id
+        pass
 
     @property
     def shapeset(self):
         """Return the shapeset."""
-        return self._shapeset
+        pass
 
     @property
     def localised_space(self):
         """Return the elementwise defined space."""
-        return self._localised_space
+        pass
 
     @property
     def is_localised(self):
         """Return true if space is localised."""
-        return self.localised_space == self
+        pass
 
     @property
     def color_map(self):
@@ -517,42 +512,37 @@ class FunctionSpace(object):
         freedom do not intersect. This is important for the
         efficient summation of global dofs during the assembly.
         """
-        if self._color_map is None:
-            self._compute_color_map()
-        return self._color_map
+        pass
 
     @property
     def map_to_localised_space(self):
         """Return a sparse matrix that maps dofs to localised space."""
-        return self._map_to_localised_space
+        pass
 
     @property
     def map_to_full_grid(self):
         """Return a sparse matrix that maps dofs to localised space on full grid."""
-        return self._map_to_full_grid
+        pass
 
     @property
     def dof_transformation(self):
         """Return transformation from global dofs to space dofs."""
-        return self._dof_transformation
+        pass
 
     @property
     def requires_dof_transformation(self):
         """Return true if the dof transformation matrix is not the identity."""
-        return self._requires_dof_transformation
+        pass
 
     @property
     def is_barycentric(self):
         """Return true if space is defined over barycentric grid."""
-        return self._is_barycentric
+        pass
 
     @property
     def hash(self):
         """Return hash string for space comparison."""
-        if self._hash_string is None:
-            self._hash_string = self._generate_hash()
-
-        return self._hash_string
+        pass
 
     @property
     def numba_evaluate(self):
@@ -562,31 +552,27 @@ class FunctionSpace(object):
     @property
     def numba_surface_gradient(self):
         """Return the surface gradient evaluator."""
-        if self._numba_surface_gradient is None:
-            raise ValueError("No surface gradient define for this space.")
-        return self._numba_surface_gradient
+        pass
 
     @property
     def numba_surface_curl(self):
         """Return the surface curl evaluator."""
-        if self._numba_surface_curl is None:
-            raise ValueError("No surface curl define for this space.")
-        return self._numba_surface_curl
+        pass
 
     @property
     def has_surface_gradient(self):
         """Return True if surface gradient is defined."""
-        return self._numba_surface_gradient is not None
+        pass
 
     @property
     def has_surface_curl(self):
         """Return True if surface curl is defined."""
-        return self._numba_surface_curl is not None
+        pass
 
     @property
     def collocation_points(self):
         """Return collocation points."""
-        return self._collocation_points
+        pass
 
     def barycentric_representation(self):
         """Return barycentric_representation if it exists."""
@@ -641,20 +627,11 @@ class FunctionSpace(object):
 
     def surface_gradient(self, element_index, local_coordinates):
         """Return the surface gradient."""
-        return self.numba_surface_gradient(
-            element_index,
-            self.shapeset.gradient,
-            local_coordinates,
-            self.grid.data(),
-            self.local_multipliers,
-            self.normal_multipliers,
-        )
+        pass
 
     def surface_curl(self, element_index, element, local_coordinates):
         """Return the surface gradient."""
-        return self.numba_surface_curl(
-            element_index, element, self.shapeset.gradient, local_coordinates, self.grid.data()
-        )
+        pass
 
     def mass_matrix(self):
         """Return the mass matrix associated with this space."""
@@ -677,21 +654,7 @@ class FunctionSpace(object):
 
     def _generate_hash(self):
         """Generate a hash for the space object."""
-        from hashlib import md5
-
-        dof_transform_csr = self.dof_transformation.tocsr().sorted_indices()
-
-        md5_gen = md5()
-
-        md5_gen.update(self.local2global.tobytes())
-        md5_gen.update(self.support_elements.tobytes())
-        md5_gen.update(self.normal_multipliers.tobytes())
-        md5_gen.update(self.local_multipliers.tobytes())
-        md5_gen.update(dof_transform_csr.indices)
-        md5_gen.update(dof_transform_csr.indptr)
-        md5_gen.update(dof_transform_csr.data)
-
-        return self.identifier + "_" + self.grid_id + "_" + md5_gen.hexdigest()
+        pass
 
     def is_compatible(self, other):
         """Check if space is compatible with other space."""
@@ -699,23 +662,11 @@ class FunctionSpace(object):
 
     def _set_id(self, new_id):
         """Assign a new id string to the space."""
-        self._id = new_id
+        pass
 
     def _compute_color_map(self):
         """Compute the color map."""
-        self._color_map = -_np.ones(self.grid.number_of_elements, dtype=_np.int32)
-        for element_index in self.support_elements:
-            neighbors = {element_index}
-            global_dofs = self.local2global[element_index]
-            for dof in global_dofs:
-                for elem, _ in self.global2local[dof]:
-                    neighbors.add(elem)
-            neighbors.remove(element_index)
-
-            neighbor_colors = self._color_map[list(neighbors)]
-            self._color_map[element_index] = next(
-                color for color in range(self.number_of_support_elements) if color not in neighbor_colors
-            )
+        pass
 
     def _sort_elements_by_color(self):
         """Implement elements by color computation."""
@@ -754,14 +705,7 @@ def return_compatible_representation(*args):
 
 def check_if_compatible(space1, space2):
     """Return true if two spaces are compatible."""
-    if space1.id == space2.id:
-        return True
-
-    try:
-        new_space1, new_space2 = return_compatible_representation(space1, space2)
-        return new_space1.hash == new_space2.hash
-    except:  # noqa: E722
-        return False
+    pass
 
 
 def map_space_to_points(space, quadrature_order=None, return_transpose=False):
@@ -960,19 +904,7 @@ def _space_scatter_worker(
     kwargs,
 ):
     """Copy a space to a worker."""
-    import bempp_cl.api
-    from bempp_cl.api.utils import pool
-
-    grid = pool.get_data(grid_id)
-    space = bempp_cl.api.function_space(
-        grid,
-        kind,
-        degree,
-        **kwargs,
-    )
-    space._set_id(space_id)
-    pool.insert_data(space_id, space)
-    bempp_cl.api.log(f"Copied space {space.id} to worker {pool.get_id()}.", "debug")
+    pass
 
 
 @_numba.njit
@@ -985,8 +917,4 @@ def _numba_evaluate(
     normal_multipliers,
 ):
     """Evaluate the basis on an element."""
-    shapeset_values = shapeset_evaluate(local_coordinates)
-    nshapeset = shapeset_values.shape[1]
-    for index in range(nshapeset):
-        shapeset_values[:, index, :] *= local_multipliers[element_index, index]
-    return shapeset_values
+    pass

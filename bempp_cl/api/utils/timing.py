@@ -5,27 +5,7 @@ import time as _time
 
 def timeit(message):
     """Time a method in bempp_cl."""
-
-    def timeit_impl(fun):
-        """Return an implementation of timeit."""
-
-        def timed_fun(*args, **kwargs):
-            """Time something."""
-            from bempp_cl.api import GLOBAL_PARAMETERS
-            from bempp_cl.api import log
-
-            if not GLOBAL_PARAMETERS.verbosity.extended_verbosity:
-                return fun(*args, **kwargs)
-
-            start_time = _time.time()
-            res = fun(*args, **kwargs)
-            end_time = _time.time()
-            log(message + " : {0:.3e}s".format(end_time - start_time))
-            return res
-
-        return timed_fun
-
-    return timeit_impl
+    pass
 
 
 # pylint: disable=too-few-public-methods

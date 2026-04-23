@@ -93,18 +93,7 @@ def multitrace_identity(multitrace_operator, parameters=None, device_interface=N
     A block-diagonal multitrace identity operator.
 
     """
-    from bempp_cl.api.assembly.blocked_operator import BlockedOperator
-
-    domain0, domain1 = multitrace_operator.domain_spaces
-    dual_to_range0, dual_to_range1 = multitrace_operator.dual_to_range_spaces
-    range0, range1 = multitrace_operator.range_spaces
-
-    blocked_operator = BlockedOperator(2, 2)
-
-    blocked_operator[0, 0] = identity(domain0, range0, dual_to_range0)
-    blocked_operator[1, 1] = identity(domain1, range1, dual_to_range1)
-
-    return blocked_operator
+    pass
 
 
 def mte_operators(domains_, ranges_, dual_to_ranges_, kappa):
@@ -206,21 +195,7 @@ def sigma_identity(
     collocation methods the value may differ from .5 on piecewise smooth
     domains.
     """
-    from bempp_cl.api.utils.helpers import assign_parameters
-
-    parameters = assign_parameters(parameters)
-
-    if parameters.assembly.discretization_type == "galerkin":
-        return 0.5 * identity(
-            domain,
-            range_,
-            dual_to_range,
-            parameters=parameters,
-            device_interface=device_interface,
-            precision=precision,
-        )
-    elif parameters.assembly.discretization_type == "collocation":
-        raise ValueError("Not yet implemented.")
+    pass
 
 
 def laplace_beltrami(

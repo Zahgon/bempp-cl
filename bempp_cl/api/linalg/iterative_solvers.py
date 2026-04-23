@@ -36,12 +36,12 @@ class IterationCounter(object):
     @property
     def count(self):
         """Return the number of iterations."""
-        return self._count
+        pass
 
     @property
     def residuals(self):
         """Return the vector of residuals."""
-        return self._residuals
+        pass
 
 
 def gmres(

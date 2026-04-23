@@ -9,126 +9,19 @@ M_INV_4PI = 1.0 / (4 * _np.pi)
 @_numba.jit(nopython=True, parallel=False, error_model="numpy", fastmath=True, boundscheck=False)
 def laplace_kernel(target_points, source_points, kernel_parameters, dtype, result_type):
     """Evaluate the Laplace kernel."""
-    ntargets = target_points.shape[1]
-    nsources = source_points.shape[1]
-    m_inv_4pi = dtype.type(M_INV_4PI)
-
-    interactions = _np.empty(4 * ntargets * nsources, dtype=result_type)
-    diff = _np.zeros((3, nsources), dtype=dtype)
-    for target_point_index in range(ntargets):
-        dist = _np.zeros(nsources, dtype=dtype)
-        for i in range(3):
-            for j in range(nsources):
-                diff[i, j] = target_points[i, target_point_index] - source_points[i, j]
-                dist[j] += diff[i, j] * diff[i, j]
-        for j in range(nsources):
-            dist[j] = _np.sqrt(dist[j])
-        for j in range(nsources):
-            interactions[target_point_index * 4 * nsources + 4 * j] = m_inv_4pi / dist[j]
-        for i in range(3):
-            for j in range(nsources):
-                interactions[target_point_index * 4 * nsources + 4 * j + 1 + i] = (
-                    -diff[i, j] * m_inv_4pi / (dist[j] * dist[j] * dist[j])
-                )
-        # Now fix zero distance case
-        for j in range(nsources):
-            if dist[j] == 0:
-                for i in range(4):
-                    interactions[target_point_index * 4 * nsources + 4 * j + i] = 0
-
-    return interactions
+    pass
 
 
 @_numba.jit(nopython=True, parallel=False, error_model="numpy", fastmath=True, boundscheck=False)
 def modified_helmholtz_kernel(target_points, source_points, kernel_parameters, dtype, result_type):
     """Evaluate the modified Helmholtz kernel."""
-    ntargets = target_points.shape[1]
-    nsources = source_points.shape[1]
-    m_inv_4pi = dtype.type(M_INV_4PI)
-
-    interactions = _np.empty(4 * ntargets * nsources, dtype=result_type)
-    diff = _np.zeros((3, nsources), dtype=dtype)
-    for target_point_index in range(ntargets):
-        dist = _np.zeros(nsources, dtype=dtype)
-        for i in range(3):
-            for j in range(nsources):
-                diff[i, j] = target_points[i, target_point_index] - source_points[i, j]
-                dist[j] += diff[i, j] * diff[i, j]
-        for j in range(nsources):
-            dist[j] = _np.sqrt(dist[j])
-        for j in range(nsources):
-            interactions[target_point_index * 4 * nsources + 4 * j] = (
-                m_inv_4pi * _np.exp(-kernel_parameters[0] * dist[j]) / dist[j]
-            )
-        for i in range(3):
-            for j in range(nsources):
-                interactions[target_point_index * 4 * nsources + 4 * j + 1 + i] = (
-                    (-kernel_parameters[0] * dist[j] - 1)
-                    * diff[i, j]
-                    * _np.exp(-kernel_parameters[0] * dist[j])
-                    * m_inv_4pi
-                    / (dist[j] * dist[j] * dist[j])
-                )
-        # Now fix zero distance case
-        for j in range(nsources):
-            if dist[j] == 0:
-                for i in range(4):
-                    interactions[target_point_index * 4 * nsources + 4 * j + i] = 0
-
-    return interactions
+    pass
 
 
 @_numba.jit(nopython=True, parallel=False, error_model="numpy", fastmath=True, boundscheck=False)
 def helmholtz_kernel(target_points, source_points, kernel_parameters, dtype, result_type):
     """Evaluate the Laplace kernel."""
-    ntargets = target_points.shape[1]
-    nsources = source_points.shape[1]
-    m_inv_4pi = dtype.type(M_INV_4PI)
-
-    tmp_real = _np.empty(nsources, dtype=dtype)
-    tmp_imag = _np.empty(nsources, dtype=dtype)
-    interactions_real = _np.empty(4 * ntargets * nsources, dtype=dtype)
-    interactions_imag = _np.empty(4 * ntargets * nsources, dtype=dtype)
-    diff = _np.zeros((3, nsources), dtype=dtype)
-    for target_point_index in range(ntargets):
-        dist = _np.zeros(nsources, dtype=dtype)
-        for i in range(3):
-            for j in range(nsources):
-                diff[i, j] = target_points[i, target_point_index] - source_points[i, j]
-                dist[j] += diff[i, j] * diff[i, j]
-        for j in range(nsources):
-            dist[j] = _np.sqrt(dist[j])
-        for j in range(nsources):
-            tmp_real[j] = m_inv_4pi * _np.cos(kernel_parameters[0] * dist[j]) / dist[j]
-            tmp_imag[j] = m_inv_4pi * _np.sin(kernel_parameters[0] * dist[j]) / dist[j]
-        if kernel_parameters[1] != 0:
-            for j in range(nsources):
-                tmp_real[j] *= _np.exp(-kernel_parameters[1] * dist[j])
-                tmp_imag[j] *= _np.exp(-kernel_parameters[1] * dist[j])
-        for j in range(nsources):
-            interactions_real[target_point_index * 4 * nsources + 4 * j] = tmp_real[j]
-            interactions_imag[target_point_index * 4 * nsources + 4 * j] = tmp_imag[j]
-        for i in range(3):
-            for j in range(nsources):
-                interactions_real[target_point_index * 4 * nsources + 4 * j + 1 + i] = (
-                    (-(1 + dist[j] * kernel_parameters[1]) * tmp_real[j] - kernel_parameters[0] * dist[j] * tmp_imag[j])
-                    / (dist[j] * dist[j])
-                    * diff[i, j]
-                )
-                interactions_imag[target_point_index * 4 * nsources + 4 * j + 1 + i] = (
-                    (-(1 + dist[j] * kernel_parameters[1]) * tmp_imag[j] + kernel_parameters[0] * dist[j] * tmp_real[j])
-                    / (dist[j] * dist[j])
-                    * diff[i, j]
-                )
-
-        # Now fix zero distance case
-        for j in range(nsources):
-            if dist[j] == 0:
-                for i in range(4):
-                    interactions_real[target_point_index * 4 * nsources + 4 * j + i] = 0
-                    interactions_imag[target_point_index * 4 * nsources + 4 * j + i] = 0
-
-    return interactions_real + 1j * interactions_imag
+    pass
 
 
 def get_local_interaction_operator(
@@ -214,16 +107,7 @@ def get_local_interaction_evaluator_numba(
 
     def evaluator(coeffs):
         """Actually evaluate the near field correction."""
-        with bempp_cl.api.Timer(message="Singular Corrections Evaluator."):
-            return numba_evaluate_local_interactions(
-                grid_data,
-                coeffs,
-                local_points,
-                kernel_function,
-                kernel_parameters,
-                dtype,
-                result_type,
-            )
+        pass
 
     return evaluator
 
@@ -536,33 +420,7 @@ def get_local_interaction_evaluator_opencl(grid, local_points, kernel_function, 
 
     def evaluator(coeffs):
         """Actually evaluate the near-field correction."""
-        result = _np.empty(4 * ncoeffs, dtype=result_type)
-        with bempp_cl.api.Timer(message="Singular Corrections Evaluator"):
-            with _cl.CommandQueue(ctx, device=device) as queue:
-                _cl.enqueue_copy(queue, coefficients_buffer, coeffs.astype(result_type))
-                _cl.enqueue_fill_buffer(
-                    queue,
-                    result_buffer,
-                    _np.uint8(0),
-                    0,
-                    result_type.itemsize * ncoeffs,
-                )
-                kernel(
-                    queue,
-                    (grid.number_of_elements,),
-                    (1,),
-                    grid_buffer,
-                    neighbor_indices_buffer,
-                    neighbor_indexptr_buffer,
-                    points_buffer,
-                    coefficients_buffer,
-                    result_buffer,
-                    kernel_parameters_buffer,
-                    _np.uint32(grid.number_of_elements),
-                )
-                _cl.enqueue_copy(queue, result, result_buffer)
-
-        return result
+        pass
 
     return evaluator
 

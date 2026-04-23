@@ -62,15 +62,7 @@ def serialise_list_of_lists(array):
     Returns a tuple (new_array, index_ptr), such
     that array[j] = new_array[index_ptr[j] : index_ptr[j + 1]]
     """
-    new_list = []
-    index_ptr = [0]
-
-    count = 0
-    for sublist in array:
-        new_list.extend(sublist)
-        count += len(sublist)
-        index_ptr.append(count)
-    return new_list, index_ptr
+    pass
 
 
 TypeContainer = _collections.namedtuple("TypeContainer", "real complex opencl")
@@ -111,19 +103,7 @@ class MemProfiler:
 
 def numba_decorate(fun):
     """Decorate a function for Numba."""
-    import bempp_cl.api
-    import numba
-
-    if not bempp_cl.api.USE_JIT:
-        return fun
-    else:
-        return numba.jit(
-            nopython=True,
-            parallel=True,
-            error_model="numpy",
-            fastmath=True,
-            boundscheck=False,
-        )(fun)
+    pass
 
 
 def get_mass_matrix(domain, dual_to_range):

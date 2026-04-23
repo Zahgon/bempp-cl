@@ -144,21 +144,6 @@ def potential_assembler(device_interface, space, operator_descriptor, points, pa
 
     def evaluator(x):
         """Actually evaluate the potential."""
-        return numba_assembly_function(
-            dtype,
-            result_type,
-            kernel_dimension,
-            points_transformed,
-            x.astype(result_type),
-            grid_data,
-            quad_points.astype(precision),
-            quad_weights.astype(precision),
-            space.number_of_shape_functions,
-            space.shapeset.evaluate,
-            numba_kernel_function_regular,
-            kernel_parameters,
-            space.normal_multipliers,
-            space.support_elements,
-        )
+        pass
 
     return evaluator

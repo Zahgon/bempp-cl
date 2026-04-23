@@ -9,14 +9,7 @@ FMM_TMP_DIR = None
 @_atexit.register
 def cleanup_fmm_tmp():
     """Clean up the FMM tmp directory."""
-    from pathlib import Path
-
-    try:
-        if FMM_TMP_DIR is not None:
-            for tmp_file in Path(FMM_TMP_DIR).glob("*.tmp"):
-                tmp_file.unlink()
-    except:  # noqa: E722
-        print("Could not delete FMM temporary files.")
+    pass
 
 
 class ExafmmInterface(object):
@@ -115,12 +108,12 @@ class ExafmmInterface(object):
     @property
     def number_of_source_points(self):
         """Return number of source points."""
-        return len(self._source_points)
+        pass
 
     @property
     def number_of_target_points(self):
         """Return number of target points."""
-        return len(self._target_points)
+        pass
 
     def evaluate(self, vec, apply_singular_correction=True):
         """Evalute the Fmm."""

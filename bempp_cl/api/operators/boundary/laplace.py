@@ -13,20 +13,7 @@ def single_layer(
     precision=None,
 ):
     """Assemble the Laplace single-layer boundary operator."""
-    return _common.create_operator(
-        "laplace_single_layer_boundary",
-        domain,
-        range_,
-        dual_to_range,
-        parameters,
-        assembler,
-        [],
-        "laplace_single_layer",
-        "default_scalar",
-        device_interface,
-        precision,
-        False,
-    )
+    pass
 
 
 def double_layer(
@@ -39,20 +26,7 @@ def double_layer(
     precision=None,
 ):
     """Assemble the Laplace double-layer boundary operator."""
-    return _common.create_operator(
-        "laplace_double_layer_boundary",
-        domain,
-        range_,
-        dual_to_range,
-        parameters,
-        assembler,
-        [],
-        "laplace_double_layer",
-        "default_scalar",
-        device_interface,
-        precision,
-        False,
-    )
+    pass
 
 
 def adjoint_double_layer(
@@ -65,20 +39,7 @@ def adjoint_double_layer(
     precision=None,
 ):
     """Assemble the Laplace adjoint double-layer boundary operator."""
-    return _common.create_operator(
-        "laplace_adjoint_double_layer_boundary",
-        domain,
-        range_,
-        dual_to_range,
-        parameters,
-        assembler,
-        [],
-        "laplace_adjoint_double_layer",
-        "default_scalar",
-        device_interface,
-        precision,
-        False,
-    )
+    pass
 
 
 def hypersingular(
@@ -91,26 +52,7 @@ def hypersingular(
     precision=None,
 ):
     """Assemble the Laplace hypersingular boundary operator."""
-    if domain.shapeset.identifier != "p1_discontinuous":
-        raise ValueError("Domain shapeset must be of type 'p1_discontinuous'.")
-
-    if dual_to_range.shapeset.identifier != "p1_discontinuous":
-        raise ValueError("Dual to range shapeset must be of type 'p1_discontinuous'.")
-
-    return _common.create_operator(
-        "laplace_hypersingular_boundary",
-        domain,
-        range_,
-        dual_to_range,
-        parameters,
-        assembler,
-        [],
-        "laplace_single_layer",
-        "laplace_hypersingular",
-        device_interface,
-        precision,
-        False,
-    )
+    pass
 
 
 def multitrace_operator(
@@ -162,86 +104,4 @@ def multitrace_operator(
     adj_dlp : adjoint double layer boundary operator.
 
     """
-    import bempp_cl.api
-    from bempp_cl.api.assembly.blocked_operator import BlockedOperator
-
-    if space_type == "p1":
-        space1 = bempp_cl.api.function_space(grid, "P", 1)
-        space0 = space1
-        if target is not None:
-            target_space1 = bempp_cl.api.function_space(target, "P", 1)
-            target_space0 = target_space1
-            target_space_dual1 = target_space1
-            target_space_dual0 = target_space1
-        else:
-            target_space1 = space1
-            target_space0 = space1
-            target_space_dual1 = space1
-            target_space_dual0 = space1
-    elif space_type == "p1-dp0":
-        space1 = bempp_cl.api.function_space(grid, "P", 1)
-        space0 = bempp_cl.api.function_space(grid, "DP", 0)
-        if target is not None:
-            target_space1 = bempp_cl.api.function_space(target, "P", 1)
-            target_space0 = bempp_cl.api.function_space(target, "DP", 0)
-            target_space_dual1 = target_space1
-            target_space_dual0 = target_space0
-    elif space_type == "p1-dual":
-        space1 = bempp_cl.api.function_space(grid, "P", 1)
-        space0 = bempp_cl.api.function_space(grid, "DUAL", 0)
-        if target is not None:
-            target_space1 = bempp_cl.api.function_space(target, "P", 1)
-            target_space0 = bempp_cl.api.function_space(target, "DUAL", 0)
-            target_space_dual1 = target_space1
-            target_space_dual0 = target_space0
-    else:
-        raise ValueError(f"Unknown space type: {space_type}")
-
-    slp = single_layer(
-        space0,
-        target_space1,
-        target_space_dual0,
-        parameters=parameters,
-        assembler=assembler,
-        device_interface=device_interface,
-        precision=precision,
-    )
-
-    dlp = double_layer(
-        space1,
-        target_space1,
-        target_space_dual0,
-        parameters=parameters,
-        assembler=assembler,
-        device_interface=device_interface,
-        precision=precision,
-    )
-
-    hyp = hypersingular(
-        space1,
-        target_space0,
-        target_space_dual1,
-        parameters=parameters,
-        assembler=assembler,
-        device_interface=device_interface,
-        precision=precision,
-    )
-
-    adj_dlp = adjoint_double_layer(
-        space0,
-        target_space0,
-        target_space_dual1,
-        parameters=parameters,
-        assembler=assembler,
-        device_interface=device_interface,
-        precision=precision,
-    )
-
-    blocked = BlockedOperator(2, 2)
-
-    blocked[0, 0] = -dlp
-    blocked[0, 1] = slp
-    blocked[1, 0] = hyp
-    blocked[1, 1] = adj_dlp
-
-    return blocked
+    pass

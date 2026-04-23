@@ -16,22 +16,22 @@ class BoundaryOperator(object):
     @property
     def domain(self):
         """Return the domain space of the operator."""
-        return self._domain
+        pass
 
     @property
     def range(self):
         """Return the range space of the operator."""
-        return self._range
+        pass
 
     @property
     def dual_to_range(self):
         """Return the dual to range space of the operator."""
-        return self._dual_to_range
+        pass
 
     @property
     def parameters(self):
         """Return the parameters associated with the operator."""
-        return self._parameters
+        pass
 
     def weak_form(self):
         """Return the weak form (assemble if necessary)."""
@@ -112,12 +112,12 @@ class BoundaryOperatorWithAssembler(BoundaryOperator):
     @property
     def assembler(self):
         """Return the assembler associated with this operator."""
-        return self._assembler
+        pass
 
     @property
     def descriptor(self):
         """Operator descriptor."""
-        return self._operator_descriptor
+        pass
 
     def _assemble(self):
         """Assemble the operator."""

@@ -194,57 +194,57 @@ class _SingularQuadratureRuleInterfaceGalerkin(object):
     @property
     def order(self):
         """Return the order."""
-        return self._order
+        pass
 
     @property
     def coincident_rule(self):
         """Return coincident rule."""
-        return self._coincident_rule
+        pass
 
     @property
     def edge_adjacent_rule(self):
         """Return edge adjacent rule."""
-        return self._edge_adjacent_rule
+        pass
 
     @property
     def vertex_adjacent_rule(self):
         """Return vertex adjacent rule."""
-        return self._vertex_adjacent_rule
+        pass
 
     @property
     def grid(self):
         """Return the grid."""
-        return self._grid
+        pass
 
     @property
     def edge_adjacency(self):
         """Return the grid edge adjacency information."""
-        return self._edge_adjacency
+        pass
 
     @property
     def vertex_adjacency(self):
         """Return vertex adjacency."""
-        return self._vertex_adjacency
+        pass
 
     @property
     def number_of_elements(self):
         """Return the number of elements of the underlying grid."""
-        return self.grid.number_of_elements
+        pass
 
     @property
     def index_count(self):
         """Return the index count."""
-        return self._index_count
+        pass
 
     @property
     def test_indices(self):
         """Return the test indicies of all singular contributions."""
-        return self._test_indices
+        pass
 
     @property
     def trial_indices(self):
         """Return the trial indicies of all singular contributions."""
-        return self._trial_indices
+        pass
 
     def number_of_points(self, adjacency):
         """Return the number of quadrature points for given adjacency."""

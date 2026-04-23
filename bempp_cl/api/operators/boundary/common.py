@@ -78,19 +78,7 @@ def create_multitrace_operator(
     precision,
 ):
     """Create a generic operator."""
-    from bempp_cl.api.operators import MultitraceOperatorDescriptor
-    import bempp_cl.api
-
-    if device_interface is None:
-        device_interface = bempp_cl.api.DEFAULT_DEVICE
-
-    if precision is None:
-        precision = bempp_cl.api.DEFAULT_PRECISION
-
-    assembler = _assembler.AssemblerInterface(domain, dual_to_range, assembler, device_interface, precision, parameters)
-
-    descriptor = MultitraceOperatorDescriptor(identifier, operator_options, multitrace_kernel, singular_contribution)
-    return _blocked_operator.MultitraceOperatorFromAssembler(domain, range_, dual_to_range, assembler, descriptor)
+    pass
 
 
 def pade_coeffs(order, angle):
@@ -143,12 +131,4 @@ def inv_sqrt_pade_coeffs(order, angle=_np.pi / 3):
     r_j : numpy.ndarray[complex]
         The coefficients of the Pade expansion of the inverse square root.
     """
-    idx = _np.arange(order)
-    tan_j = _np.tan(0.5 * _np.pi * (0.5 + idx) / order) ** 2
-    d_j = 1 + tan_j
-    c_j = d_j / order
-
-    r_j = _np.exp(1j * angle * 0.5) * c_j
-    s_j = 1 + _np.exp(1j * angle) * (d_j - 1)
-
-    return r_j, s_j
+    pass

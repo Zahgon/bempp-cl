@@ -23,17 +23,17 @@ class ChebychevInterpolation(object):
     @property
     def nodes(self):
         """Return nodes."""
-        return self._nodes
+        pass
 
     @property
     def weights(self):
         """Return weights."""
-        return self._weights
+        pass
 
     @property
     def differentiation_matrix(self):
         """Return Chebychev differentiation matrix."""
-        return self._cheb_diff_mat
+        pass
 
     def evaluate(self, values, evaluation_points):
         """
@@ -47,7 +47,7 @@ class ChebychevInterpolation(object):
 
     def differentiate(self, values):
         """Differentiate the polynomial defined by values."""
-        return self.differentiation_matrix.dot(values)
+        pass
 
 
 def chebychev_nodes_and_weights_second_kind(order):
@@ -259,56 +259,25 @@ def evaluate_kernel_on_interpolation_points(
         The currently supported keyword argument is wavenumber
         to specify the wavenumber for Helmholtz kernels.
     """
-    pointsx = chebychev_tensor_points_3d(lboundx, uboundx, nodes)
-    pointsy = chebychev_tensor_points_3d(lboundy, uboundy, nodes)
-
-    if kernel_type == "laplace":
-        return evaluate_laplace_kernel_on_interpolation_points(pointsx, pointsy)
-
-    if kernel_type == "helmholtz":
-        return evaluate_helmholtz_kernel_on_interpolation_points(pointsx, pointsy, kwargs["wavenumber"])
-
-    raise ValueError(f"Unknown kernel: {kernel_type}")
+    pass
 
 
 @_numba.njit(cache=True)
 def evaluate_laplace_kernel_on_interpolation_points(pointsx, pointsy):
     """Evaluate the Laplace kernel at the given points."""
-    values = _np.empty((pointsx.shape[0], pointsy.shape[0]), _np.float64)
-    for i, x in enumerate(pointsx):
-        for j, y in enumerate(pointsy):
-            values[i, j] = 1 / (4 * _np.pi * _np.linalg.norm(x - y))
-    return values
+    pass
 
 
 @_numba.njit(cache=True)
 def evaluate_helmholtz_kernel_on_interpolation_points(pointsx, pointsy, wavenumber):
     """Evaluate the Laplace kernel at the given points."""
-    values = _np.empty((pointsx.shape[0], pointsy.shape[0]), _np.complex128)
-    for i, x in enumerate(pointsx):
-        for j, y in enumerate(pointsy):
-            values[i, :] = _np.exp(1j * wavenumber * _np.linalg.norm(x - y)) / (4 * _np.pi * _np.linalg.norm(x - y))
-    return values
+    pass
 
 
 @_numba.njit(cache=True)
 def chebychev_tensor_points_3d(lbound, ubound, nodes):
     """Create Chebychev points associated with a 3d tensor grid."""
-    points_i = lbound[0] + 0.5 * (ubound[0] - lbound[0]) * (1 + nodes)
-    points_j = lbound[1] + 0.5 * (ubound[1] - lbound[1]) * (1 + nodes)
-    points_k = lbound[2] + 0.5 * (ubound[2] - lbound[2]) * (1 + nodes)
-
-    npoints = len(nodes)
-    tensor_points = _np.empty((npoints**3, 3), _np.float64)
-    for i in range(npoints):
-        for j in range(npoints):
-            for k in range(npoints):
-                tensor_points[i * npoints**2 + j * npoints + k, :] = (
-                    points_i[i],
-                    points_j[j],
-                    points_k[k],
-                )
-    return tensor_points
+    pass
 
 
 @_numba.njit(cache=True)
@@ -360,32 +329,7 @@ def evaluate_tensor_interp_polynomial(nodes, weights, values, evaluation_points)
     evaluation_points : Numpy array
         (N x 3) array of N evaluation points in 3 dimension.
     """
-    npoints = len(evaluation_points)
-    nterms = len(nodes)
-
-    output = _np.empty(npoints, _np.float64)
-
-    for point_index, point in enumerate(evaluation_points):
-        local_values = values.copy()
-        for dim in range(2, -1, -1):
-            numerator = _np.zeros(dim * [nterms], _np.float64)
-            exact_index = -1
-            denominator = 0.0
-            for index in range(nterms):
-                xdiff = point[dim] - nodes[index]
-                if xdiff == 0.0:
-                    exact_index = index
-                    break
-                temp = weights[index] / xdiff
-                numerator += temp * local_values[..., index]
-                denominator += temp
-            if exact_index > -1:
-                local_values = local_values[..., exact_index]
-            else:
-                local_values = numerator / denominator
-        output[point_index] = local_values
-
-    return output
+    pass
 
 
 def chebychev_differentiation_matrix(nodes, weights):

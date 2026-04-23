@@ -403,65 +403,6 @@ def potential_assembler(device_interface, space, operator_descriptor, points, pa
 
     def evaluator(x):
         """Evaluate a potential."""
-        result = _np.empty(kernel_dimension * npoints, dtype=result_type)
-
-        with _cl.CommandQueue(ctx, device=device) as queue:
-            _cl.enqueue_copy(queue, coefficients_buffer, x.astype(result_type))
-            _cl.enqueue_fill_buffer(
-                queue,
-                result_buffer,
-                _np.uint8(0),
-                0,
-                kernel_dimension * npoints * result_type.itemsize,
-            )
-
-            if main_size > 0:
-                _cl.enqueue_fill_buffer(queue, sum_buffer, _np.uint8(0), 0, sum_size)
-                queue.finish()
-
-                main_kernel(
-                    queue,
-                    (npoints, main_size // vector_width),
-                    (1, WORKGROUP_SIZE_POTENTIAL // vector_width),
-                    grid_buffer,
-                    indices_buffer,
-                    normals_buffer,
-                    points_buffer,
-                    coefficients_buffer,
-                    quad_points_buffer,
-                    quad_weights_buffer,
-                    sum_buffer,
-                    kernel_options_buffer,
-                )
-
-                sum_kernel(
-                    queue,
-                    (kernel_dimension * npoints,),
-                    (1,),
-                    sum_buffer,
-                    result_buffer,
-                    _np.uint32(nelements // WORKGROUP_SIZE_POTENTIAL),
-                )
-
-            if remainder_size > 0:
-                remainder_kernel(
-                    queue,
-                    (npoints, remainder_size),
-                    (1, remainder_size),
-                    grid_buffer,
-                    indices_buffer,
-                    normals_buffer,
-                    points_buffer,
-                    coefficients_buffer,
-                    quad_points_buffer,
-                    quad_weights_buffer,
-                    result_buffer,
-                    kernel_options_buffer,
-                    global_offset=(0, main_size),
-                )
-
-            _cl.enqueue_copy(queue, result, result_buffer)
-
-        return result
+        pass
 
     return evaluator

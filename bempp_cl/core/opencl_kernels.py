@@ -316,49 +316,12 @@ def set_default_cpu_device_by_name(name):
     string.
 
     """
-    import bempp_cl.api
-
-    global _DEFAULT_CPU_CONTEXT
-    global _DEFAULT_CPU_DEVICE
-
-    try:
-        context, device = find_cpu_driver(name)
-    except:  # noqa: E722
-        raise RuntimeError("No CPU driver with given name found.")
-
-    _DEFAULT_CPU_CONTEXT = context
-    _DEFAULT_CPU_DEVICE = device
-    vector_width_single = _DEFAULT_CPU_DEVICE.native_vector_width_float
-    vector_width_double = _DEFAULT_CPU_DEVICE.native_vector_width_double
-
-    bempp_cl.api.log(
-        f"Default CPU device: {_DEFAULT_CPU_DEVICE.name}. "
-        + f"Native vector width: {vector_width_single} (single) / "
-        + f"{vector_width_double} (double)."
-    )
+    pass
 
 
 def set_default_cpu_device(platform_index, device_index):
     """Set the default CPU device."""
-    import bempp_cl.api
-
-    # pylint: disable=W0603
-    global _DEFAULT_CPU_DEVICE
-    global _DEFAULT_CPU_CONTEXT
-
-    platform = _cl.get_platforms()[platform_index]
-    device = platform.get_devices()[device_index]
-    _DEFAULT_CPU_CONTEXT = _cl.Context(devices=[device], properties=[(_cl.context_properties.PLATFORM, platform)])
-    _DEFAULT_CPU_DEVICE = _DEFAULT_CPU_CONTEXT.devices[0]
-
-    vector_width_single = _DEFAULT_CPU_DEVICE.native_vector_width_float
-    vector_width_double = _DEFAULT_CPU_DEVICE.native_vector_width_double
-
-    bempp_cl.api.log(
-        f"Default CPU device: {_DEFAULT_CPU_DEVICE.name}. "
-        + f"Native vector width: {vector_width_single} (single) / "
-        + f"{vector_width_double} (double)."
-    )
+    pass
 
 
 def set_default_gpu_device_by_name(name):
@@ -370,60 +333,17 @@ def set_default_gpu_device_by_name(name):
     string.
 
     """
-    import bempp_cl.api
-
-    global _DEFAULT_GPU_CONTEXT
-    global _DEFAULT_GPU_DEVICE
-
-    try:
-        pair = find_gpu_driver(name)
-        context, device = pair[0], pair[1]
-    except:  # noqa: E722
-        raise RuntimeError("No GPU driver with given name found.")
-
-    _DEFAULT_GPU_CONTEXT = context
-    _DEFAULT_GPU_DEVICE = device
-    vector_width_single = _DEFAULT_GPU_DEVICE.native_vector_width_float
-    vector_width_double = _DEFAULT_GPU_DEVICE.native_vector_width_double
-
-    bempp_cl.api.log(
-        f"Default GPU device: {_DEFAULT_GPU_DEVICE.name}. "
-        + f"Native vector width: {vector_width_single} (single) / "
-        + f"{vector_width_double} (double)."
-    )
+    pass
 
 
 def set_default_gpu_device(platform_index, device_index):
     """Set the default GPU device."""
-    import bempp_cl.api
-
-    # pylint: disable=W0603
-    global _DEFAULT_GPU_DEVICE
-    global _DEFAULT_GPU_CONTEXT
-
-    platform = _cl.get_platforms()[platform_index]
-    device = platform.get_devices()[device_index]
-    _DEFAULT_GPU_CONTEXT = _cl.Context(devices=[device], properties=[(_cl.context_properties.PLATFORM, platform)])
-    _DEFAULT_GPU_DEVICE = _DEFAULT_GPU_CONTEXT.devices[0]
-
-    vector_width_single = _DEFAULT_GPU_DEVICE.native_vector_width_float
-    vector_width_double = _DEFAULT_GPU_DEVICE.native_vector_width_double
-
-    bempp_cl.api.log(
-        f"Default GPU device: {_DEFAULT_GPU_DEVICE.name}. "
-        + f"Native vector width: {vector_width_single} (single) / "
-        + f"{vector_width_double} (double)."
-    )
+    pass
 
 
 def show_available_platforms_and_devices():
     """Print available platforms and devices."""
-    platforms = _cl.get_platforms()
-    for platform_index, platform in enumerate(platforms):
-        print(str(platform_index) + ": " + platform.get_info(_cl.platform_info.NAME))
-        devices = platform.get_devices()
-        for device_index, device in enumerate(devices):
-            print(4 * " " + str(device_index) + ": " + device.get_info(_cl.device_info.NAME))
+    pass
 
 
 def get_native_vector_width(device, precision):

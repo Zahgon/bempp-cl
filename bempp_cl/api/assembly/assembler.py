@@ -74,17 +74,17 @@ class AssemblerInterface(object):
     @property
     def domain(self):
         """Return domain space."""
-        return self._domain
+        pass
 
     @property
     def dual_to_range(self):
         """Return dual to range space."""
-        return self._dual_to_range
+        pass
 
     @property
     def parameters(self):
         """Return parameters."""
-        return self._parameters
+        pass
 
     def assemble(self, operator_descriptor, *args, **kwargs):
         """Assemble the operator."""
@@ -111,17 +111,17 @@ class AssemblerBase(object):
     @property
     def domain(self):
         """Return domain."""
-        return self._domain
+        pass
 
     @property
     def dual_to_range(self):
         """Return dual to range."""
-        return self._dual_to_range
+        pass
 
     @property
     def parameters(self):
         """Return parameters."""
-        return self._parameters
+        pass
 
     def assemble(self, operator_descriptor, *args, **kwargs):
         """Assemble the operator."""

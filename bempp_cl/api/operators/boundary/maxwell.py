@@ -16,26 +16,7 @@ def electric_field(
     precision=None,
 ):
     """Assemble the electric field boundary operator."""
-    if domain.identifier != "rwg0":
-        raise ValueError("Domain space must be an RWG type function space.")
-
-    if dual_to_range.identifier != "snc0":
-        raise ValueError("Dual to range space must be an SNC type function space.")
-
-    return _common.create_operator(
-        "maxwell_electric_field_boundary",
-        domain,
-        range_,
-        dual_to_range,
-        parameters,
-        assembler,
-        [_np.real(wavenumber), _np.imag(wavenumber)],
-        "helmholtz_single_layer",
-        "maxwell_electric_field",
-        device_interface,
-        precision,
-        True,
-    )
+    pass
 
 
 def magnetic_field(
@@ -49,26 +30,7 @@ def magnetic_field(
     precision=None,
 ):
     """Assemble the magnetic field boundary operator."""
-    if domain.identifier != "rwg0":
-        raise ValueError("Domain space must be an RWG type function space.")
-
-    if dual_to_range.identifier != "snc0":
-        raise ValueError("Dual to range space must be an SNC type function space.")
-
-    return _common.create_operator(
-        "maxwell_magnetic_field_boundary",
-        domain,
-        range_,
-        dual_to_range,
-        parameters,
-        assembler,
-        [_np.real(wavenumber), _np.imag(wavenumber)],
-        "helmholtz_single_layer",
-        "maxwell_magnetic_field",
-        device_interface,
-        precision,
-        True,
-    )
+    pass
 
 
 def multitrace_operator(
@@ -129,95 +91,7 @@ def multitrace_operator(
     the type of spaces used.
 
     """
-    import bempp_cl.api
-
-    if space_type == "all_rwg":
-        rwg = bempp_cl.api.function_space(grid, "RWG", 0)
-        bc = bempp_cl.api.function_space(grid, "BC", 0)
-        snc = bempp_cl.api.function_space(grid, "SNC", 0)
-
-        if target is not None:
-            bc_target = bempp_cl.api.function_space(target, "BC", 0)
-            snc_target = bempp_cl.api.function_space(target, "SNC", 0)
-        else:
-            bc_target = bc
-            snc_target = snc
-
-        domain = [rwg, rwg]
-        range_ = [bc_target, bc_target]
-        dual_to_range = [snc_target, snc_target]
-    elif space_type == "all_bc":
-        bc = bempp_cl.api.function_space(grid, "BC", 0)
-        rwg = bempp_cl.api.function_space(grid, "RWG", 0)
-        rbc = bempp_cl.api.function_space(grid, "RBC", 0)
-
-        if target is not None:
-            rwg_target = bempp_cl.api.function_space(target, "RWG", 0)
-            rbc_target = bempp_cl.api.function_space(target, "RBC", 0)
-        else:
-            rwg_target = rwg
-            rbc_target = rbc
-
-        domain = [bc, bc]
-        range_ = [rwg_target, rwg_target]
-        dual_to_range = [rbc_target, rbc_target]
-
-    elif space_type == "electric_dual":
-        rwg = bempp_cl.api.function_space(grid, "RWG", 0)
-        snc = bempp_cl.api.function_space(grid, "SNC", 0)
-        bc = bempp_cl.api.function_space(grid, "BC", 0)
-        rbc = bempp_cl.api.function_space(grid, "RBC", 0)
-
-        if target is not None:
-            rwg_target = bempp_cl.api.function_space(target, "RWG", 0)
-            snc_target = bempp_cl.api.function_space(target, "SNC", 0)
-            bc_target = bempp_cl.api.function_space(target, "BC", 0)
-            rbc_target = bempp_cl.api.function_space(target, "RBC", 0)
-        else:
-            rwg_target = rwg
-            snc_target = snc
-            bc_target = bc
-            rbc_target = rbc
-
-        domain = [rwg, bc]
-        range_ = [rwg_target, bc_target]
-        dual_to_range = [rbc_target, snc_target]
-
-    elif space_type == "magnetic_dual":
-        rwg = bempp_cl.api.function_space(grid, "RWG", 0)
-        snc = bempp_cl.api.function_space(grid, "SNC", 0)
-        bc = bempp_cl.api.function_space(grid, "BC", 0)
-        rbc = bempp_cl.api.function_space(grid, "RBC", 0)
-
-        if target is not None:
-            rwg_target = bempp_cl.api.function_space(target, "RWG", 0)
-            snc_target = bempp_cl.api.function_space(target, "SNC", 0)
-            bc_target = bempp_cl.api.function_space(target, "BC", 0)
-            rbc_target = bempp_cl.api.function_space(target, "RBC", 0)
-        else:
-            rwg_target = rwg
-            snc_target = snc
-            bc_target = bc
-            rbc_target = rbc
-
-        domain = [bc, rwg]
-        range_ = [bc_target, rwg_target]
-        dual_to_range = [snc_target, rbc_target]
-
-    else:
-        raise ValueError("space_type must be one of 'all_rwg', 'all_dual', 'electric_dual', 'magnetic_dual'")
-    return _multitrace_operator_impl(
-        domain,
-        range_,
-        dual_to_range,
-        wavenumber,
-        epsilon_r=epsilon_r,
-        mu_r=mu_r,
-        parameters=parameters,
-        assembler=assembler,
-        device_interface=device_interface,
-        precision=precision,
-    )
+    pass
 
 
 def _multitrace_operator_impl(
@@ -232,61 +106,7 @@ def _multitrace_operator_impl(
     device_interface=None,
     precision=None,
 ):
-    from bempp_cl.api.assembly.blocked_operator import BlockedOperator
-
-    rho = _np.sqrt(epsilon_r / mu_r)
-
-    magnetic1 = magnetic_field(
-        domain[0],
-        range_[0],
-        dual_to_range[0],
-        wavenumber,
-        parameters=parameters,
-        assembler=assembler,
-        device_interface=device_interface,
-        precision=precision,
-    )
-
-    magnetic2 = magnetic_field(
-        domain[1],
-        range_[1],
-        dual_to_range[1],
-        wavenumber,
-        parameters=parameters,
-        assembler=assembler,
-        device_interface=device_interface,
-        precision=precision,
-    )
-
-    electric1 = electric_field(
-        domain[1],
-        range_[0],
-        dual_to_range[0],
-        wavenumber,
-        parameters=parameters,
-        assembler=assembler,
-        device_interface=device_interface,
-        precision=precision,
-    )
-
-    electric2 = electric_field(
-        domain[0],
-        range_[1],
-        dual_to_range[1],
-        wavenumber,
-        parameters=parameters,
-        assembler=assembler,
-        device_interface=device_interface,
-        precision=precision,
-    )
-
-    blocked = BlockedOperator(2, 2)
-    blocked[0, 0] = magnetic1
-    blocked[0, 1] = (1.0 / rho) * electric1
-    blocked[1, 0] = -rho * electric2
-    blocked[1, 1] = magnetic2
-
-    return blocked
+    pass
 
 
 class _OsrcMtE:
@@ -318,21 +138,13 @@ class _OsrcMtE:
     @property
     def descriptor(self):
         """Operator descriptor."""
-        return self._operator_descriptor
+        pass
 
     def _matvec1(self, v):
-        import itertools
-
-        res = 0
-        rhs = list(itertools.chain(*[v.tolist(), _np.zeros(self.pi[0].shape[0] - v.shape[0]).tolist()]))
-        for element in self.pi:
-            res -= element.matvec(rhs)[0 : self.domains_[0].global_dof_count]
-        res = self.mass * res + self.pade_coeffs[3] * v
-        return self.lambda_2_inv * res
+        pass
 
     def _matvec2(self, v):
-        res = self.coeff * self.mass * v + self.pade_coeffs[3] * v
-        return self.lambda_2_inv * res
+        pass
 
     def _assemble(self):
         """Assemble the operator."""
@@ -382,31 +194,4 @@ def osrc_mte(
     precision=None,
 ):
     """Assemble the OSRC approximation to the NtD operator."""
-    if domains[0].identifier != "snc0":
-        raise ValueError("Domain space must be a SNC type function space.")
-
-    if domains[1].shapeset.identifier != "p1_discontinuous":
-        raise ValueError("Domain space must be of type 'p1_discontinuous'.")
-
-    if ranges[0].identifier != "snc0":
-        raise ValueError("Domain space must be a SNC type function space.")
-
-    if ranges[1].shapeset.identifier != "p1_discontinuous":
-        raise ValueError("Domain space must be of type 'p1_discontinuous'.")
-
-    if dual_to_ranges[0].identifier != "snc0":
-        raise ValueError("Domain space must be a SNC type function space.")
-
-    if dual_to_ranges[1].shapeset.identifier != "p1_discontinuous":
-        raise ValueError("Domain space must be of type 'p1_discontinuous'.")
-
-    return _OsrcMtE(
-        type,
-        domains,
-        ranges,
-        dual_to_ranges,
-        parameters,
-        [wavenumber, npade, theta, damped_wavenumber],
-        device_interface,
-        precision,
-    )
+    pass

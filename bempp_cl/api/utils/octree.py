@@ -50,22 +50,22 @@ class Octree(object):
     @property
     def diameter(self):
         """Return diameter of the Octree in each dimension."""
-        return self._diameter
+        pass
 
     @property
     def lower_bound(self):
         """Return lower bound of Octree in each dimension."""
-        return self._lbound
+        pass
 
     @property
     def upper_bound(self):
         """Return upper bound of Octree in each dimension."""
-        return self._ubound
+        pass
 
     @property
     def maximum_level(self):
         """Return the maximum level."""
-        return self._maximum_level
+        pass
 
     @property
     def vertices(self):
@@ -75,12 +75,12 @@ class Octree(object):
     @property
     def non_empty_leaf_nodes(self):
         """Return the non-empty leaf nodes."""
-        return self._leaf_nodes
+        pass
 
     @property
     def sorted_indices(self):
         """Return the indices sorted by leaf node."""
-        return self._sorted_indices
+        pass
 
     @property
     def leaf_nodes_ptr(self):
@@ -93,12 +93,12 @@ class Octree(object):
         and the associated node index through
         self._non_empty_leaf_nodes[j].
         """
-        return self._leaf_nodes_index_ptr
+        pass
 
     @property
     def non_empty_nodes_by_level(self):
         """Return the non-empty nodes by level."""
-        return self._level_nodes
+        pass
 
     @property
     def non_empty_nodes_ptr(self):
@@ -109,12 +109,12 @@ class Octree(object):
         of the jth level are given by
         self.non_empty_nodes_by_level[index_ptr[j]:index_ptr[j+1]].
         """
-        return self._level_nodes_index_ptr
+        pass
 
     @property
     def near_field_nodes(self):
         """Return near field nodes."""
-        return self._near_field_nodes
+        pass
 
     @property
     def near_field_nodes_ptr(self):
@@ -128,7 +128,7 @@ class Octree(object):
         sequence of nodes is the same as for the array
         non_empty_nodes_by_level.
         """
-        return _np.uint32(27) * self._level_nodes_index_ptr
+        pass
 
     def parent(self, node_index):
         """Return the parent index of a node."""
@@ -136,9 +136,7 @@ class Octree(object):
 
     def children(self, node_index):
         """Return an iterator over the child indices."""
-        first = node_index << 3
-        last = 7 + (node_index << 3)
-        return list(range(first, 1 + last))
+        pass
 
     def nodes_per_side(self, level):
         """Return number of nodes along each dimension."""
@@ -146,7 +144,7 @@ class Octree(object):
 
     def nodes_per_level(self, level):
         """Return the number of nodes in a given level."""
-        return 1 << 3 * level
+        pass
 
     def leaf_containing_point(self, point):
         """Return the Morton index of a node containing the point."""
@@ -165,21 +163,15 @@ class Octree(object):
         The method returns a tuple (lbound, ubound) which define
         the lower and upper corners of a node given by its Morton index.
         """
-        indices = _np.array(de_morton(morton_index))
-        nnodes_along_dimension = self.nodes_per_side(level)
-
-        node_size = self.diameter / nnodes_along_dimension
-        lbound = self.lower_bound + indices * node_size
-        ubound = self.lower_bound + (1 + indices) * node_size
-        return (lbound, ubound)
+        pass
 
     def neighbors(self, node_index, level):
         """Return a list of indices of the neighbors of a node."""
-        return _neighbors(node_index, level)
+        pass
 
     def node_diameter(self, level):
         """Return node diameter in a given level."""
-        return self.diameter / (1.0 * self.nodes_per_side(self.maximum_level))
+        pass
 
     def _assign_nodes(self, vertices):
         """Compute leaf-nodes and parents."""
@@ -308,20 +300,7 @@ def de_morton(index):
 @_numba.njit(cache=True)
 def _neighbors(node_index, level):
     """Return a list of neighbors of a given node."""
-    sides = 1 << level
-
-    ind1, ind2, ind3 = de_morton(node_index)
-
-    result = []
-
-    for i in range(-1, 2):
-        for j in range(-1, 2):
-            for k in range(-1, 2):
-                if i == 0 and j == 0 and k == 0:
-                    continue
-                if _in_range(ind1 + i, ind2 + j, ind3 + k, sides):
-                    result.append(morton((ind1 + i, ind2 + j, ind3 + k)))
-    return result
+    pass
 
 
 @_numba.njit(cache=True)

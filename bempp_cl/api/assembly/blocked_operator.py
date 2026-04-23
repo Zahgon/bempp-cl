@@ -6,20 +6,12 @@ from bempp_cl.api.assembly.discrete_boundary_operator import _DiscreteOperatorBa
 
 def _sum(op1, op2):
     """Sum of two operators, allowing for one of them to be None."""
-    if op1 is None:
-        return op2
-    elif op2 is None:
-        return op1
-    else:
-        return op1 + op2
+    pass
 
 
 def _prod(op1, op2):
     """Product of two operators, allowing for one of them to be None."""
-    if op1 is None or op2 is None:
-        return None
-    else:
-        return op1 * op2
+    pass
 
 
 class BlockedOperatorBase(object):
@@ -65,7 +57,7 @@ class BlockedOperatorBase(object):
     @property
     def ndims(self):
         """Return number of block rows and block columns."""
-        return (len(self.range_spaces), len(self.domain_spaces))
+        pass
 
     @property
     def range_spaces(self):
@@ -221,17 +213,17 @@ class BlockedOperator(BlockedOperatorBase):
     @property
     def range_spaces(self):
         """Return the list of range spaces."""
-        return tuple(self._range_spaces)
+        pass
 
     @property
     def dual_to_range_spaces(self):
         """Return the list of dual_to_range spaces."""
-        return tuple(self._dual_to_range_spaces)
+        pass
 
     @property
     def domain_spaces(self):
         """Return the list of domain spaces."""
-        return tuple(self._domain_spaces)
+        pass
 
 
 class GeneralizedBlockedOperator(BlockedOperatorBase):
@@ -330,17 +322,17 @@ class GeneralizedBlockedOperator(BlockedOperatorBase):
     @property
     def range_spaces(self):
         """Return the list of range spaces."""
-        return tuple(self._range_spaces)
+        pass
 
     @property
     def dual_to_range_spaces(self):
         """Return the list of dual_to_range spaces."""
-        return tuple(self._dual_to_range_spaces)
+        pass
 
     @property
     def domain_spaces(self):
         """Return the list of domain spaces."""
-        return tuple(self._domain_spaces)
+        pass
 
 
 class MultitraceOperatorFromAssembler(BlockedOperatorBase):
@@ -370,17 +362,17 @@ class MultitraceOperatorFromAssembler(BlockedOperatorBase):
     @property
     def range_spaces(self):
         """Return a list of range spaces of the blocked operator."""
-        return self._range_spaces
+        pass
 
     @property
     def dual_to_range_spaces(self):
         """Return a list of dual to range spaces of the blocked operator."""
-        return self._dual_to_range_spaces
+        pass
 
     @property
     def domain_spaces(self):
         """Return a list of domain spaces of the blocked operator."""
-        return self._domain_spaces
+        pass
 
 
 class SumBlockedOperator(BlockedOperatorBase):
@@ -406,17 +398,17 @@ class SumBlockedOperator(BlockedOperatorBase):
     @property
     def range_spaces(self):
         """Return the list of range spaces."""
-        return tuple(self._op1.range_spaces)
+        pass
 
     @property
     def dual_to_range_spaces(self):
         """Return the list of dual_to_range spaces."""
-        return tuple(self._op1.dual_to_range_spaces)
+        pass
 
     @property
     def domain_spaces(self):
         """Return the list of domain spaces."""
-        return tuple(self._op1.domain_spaces)
+        pass
 
 
 class ProductBlockedOperator(BlockedOperatorBase):
@@ -438,17 +430,17 @@ class ProductBlockedOperator(BlockedOperatorBase):
     @property
     def range_spaces(self):
         """Return the list of range spaces."""
-        return tuple(self._op1.range_spaces)
+        pass
 
     @property
     def dual_to_range_spaces(self):
         """Return the list of dual_to_range spaces."""
-        return tuple(self._op1.dual_to_range_spaces)
+        pass
 
     @property
     def domain_spaces(self):
         """Return the list of domain spaces."""
-        return tuple(self._op2.domain_spaces)
+        pass
 
 
 class ScaledBlockedOperator(BlockedOperatorBase):
@@ -468,17 +460,17 @@ class ScaledBlockedOperator(BlockedOperatorBase):
     @property
     def range_spaces(self):
         """Return the list of range spaces."""
-        return tuple(self._op.range_spaces)
+        pass
 
     @property
     def dual_to_range_spaces(self):
         """Return the list of dual_to_range spaces."""
-        return tuple(self._op.dual_to_range_spaces)
+        pass
 
     @property
     def domain_spaces(self):
         """Return the list of domain spaces."""
-        return tuple(self._op.domain_spaces)
+        pass
 
 
 class GeneralizedDiscreteBlockedOperator(_DiscreteOperatorBase):
@@ -530,25 +522,7 @@ class GeneralizedDiscreteBlockedOperator(_DiscreteOperatorBase):
 
     def _matmat(self, other):
         """Implement the matrix/vector product."""
-        from bempp_cl.api.utils.data_types import combined_type
-
-        row_count = 0
-        output = _np.zeros(
-            (self.shape[0], other.shape[1]),
-            dtype=combined_type(self.dtype, other.dtype),
-        )
-
-        for row in self._operators:
-            row_dim = row[0].shape[0]
-            column_count = 0
-            for elem in row:
-                output[row_count : row_count + row_dim, :] += (
-                    elem @ other[column_count : column_count + elem.shape[1], :]
-                )
-                column_count += elem.shape[1]
-            row_count += row_dim
-
-        return output
+        pass
 
 
 class BlockedDiscreteOperator(_DiscreteOperatorBase):
@@ -624,64 +598,16 @@ class BlockedDiscreteOperator(_DiscreteOperatorBase):
         return True
 
     def _matvec(self, x):
-        from bempp_cl.api.utils.data_types import combined_type
-
-        if not self._fill_complete():
-            raise ValueError("Not all rows or columns contain operators.")
-
-        if x.ndim > 1:
-            return self._matmat(x)
-
-        row_dim = 0
-        res = _np.zeros(self.shape[0], dtype=combined_type(self.dtype, x.dtype))
-
-        for i in range(self._ndims[0]):
-            col_dim = 0
-            local_res = res[row_dim : row_dim + self._rows[i]]
-            for j in range(self._ndims[1]):
-                local_x = x[col_dim : col_dim + self._cols[j]]
-                op_is_complex = _np.iscomplexobj(self._operators[i, j].dtype.type(1))
-                if _np.iscomplexobj(x) and not op_is_complex:
-                    local_res += self._operators[i, j].dot(_np.real(local_x)) + 1j * self._operators[i, j].dot(
-                        _np.imag(local_x)
-                    )
-                else:
-                    local_res += self._operators[i, j].dot(local_x)
-                col_dim += self._cols[j]
-            row_dim += self._rows[i]
-
-        return res
+        pass
 
     def _matmat(self, x):
-        from bempp_cl.api.utils.data_types import combined_type
-
-        if not self._fill_complete():
-            raise ValueError("Not all rows or columns contain operators.")
-
-        row_dim = 0
-        res = _np.zeros((self.shape[0], x.shape[1]), dtype=combined_type(self.dtype, x.dtype))
-
-        for i in range(self._ndims[0]):
-            col_dim = 0
-            local_res = res[row_dim : row_dim + self._rows[i], :]
-            for j in range(self._ndims[1]):
-                local_x = x[col_dim : col_dim + self._cols[j], :]
-                op_is_complex = _np.iscomplexobj(self._operators[i, j].dtype.type(1))
-                if _np.iscomplexobj(x) and not op_is_complex:
-                    local_res[:] += self._operators[i, j].dot(_np.real(local_x)) + 1j * self._operators[i, j].dot(
-                        _np.imag(local_x)
-                    )
-                else:
-                    local_res[:] += self._operators[i, j].dot(local_x)
-                col_dim += self._cols[j]
-            row_dim += self._rows[i]
-        return res
+        pass
 
     def _get_row_dimensions(self):
-        return self._rows
+        pass
 
     def _get_column_dimensions(self):
-        return self._cols
+        pass
 
     def to_dense(self):
         """Return dense matrix."""
@@ -804,16 +730,4 @@ def grid_function_list_from_projections(projections, spaces, dual_spaces=None):
     dual_spaces : list of Space objects
         The associated dual spaces. If None use the spaces as dual spaces.
     """
-    from bempp_cl.api import GridFunction
-
-    pos = 0
-    res_list = []
-    if dual_spaces is None:
-        dual_spaces = spaces
-    if len(spaces) != len(dual_spaces):
-        raise ValueError("spaces must have the same length as dual_spaces")
-    for space, dual in zip(spaces, dual_spaces):
-        dof_count = space.global_dof_count
-        res_list.append(GridFunction(space, projections=projections[pos : pos + dof_count], dual_space=dual))
-        pos += dof_count
-    return res_list
+    pass

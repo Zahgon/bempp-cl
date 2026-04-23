@@ -124,7 +124,7 @@ class Grid(object):
         connectivity via edges see edge_adjacency.
 
         """
-        return self._vertex_adjacency
+        pass
 
     @property
     def edge_adjacency(self):
@@ -137,12 +137,12 @@ class Grid(object):
         identical to vertex v11 in element e1, and vertex v01 in
         element 0 is identical to vertex v12 in element e1.
         """
-        return self._edge_adjacency
+        pass
 
     @property
     def element_to_vertex_matrix(self):
         """Return the matrix mapping vertices to elements."""
-        return self._element_to_vertex_matrix
+        pass
 
     @property
     def element_to_element_matrix(self):
@@ -152,7 +152,7 @@ class Grid(object):
         If entry (i,j) has the value n > 0, element i
         and element j are connected via n vertices.
         """
-        return self._element_to_element_matrix
+        pass
 
     @property
     def element_neighbors(self):
@@ -165,22 +165,22 @@ class Grid(object):
         Note that the element i is contained in the list of neighbors.
 
         """
-        return self._element_neighbors
+        pass
 
     @property
     def number_of_vertices(self):
         """Return number of vertices."""
-        return self._vertices.shape[1]
+        pass
 
     @property
     def number_of_edges(self):
         """Return number of edges."""
-        return self._edges.shape[1]
+        pass
 
     @property
     def number_of_elements(self):
         """Return number of elements."""
-        return self._elements.shape[1]
+        pass
 
     @property
     def vertices(self):
@@ -190,22 +190,22 @@ class Grid(object):
     @property
     def elements(self):
         """Return elements."""
-        return self._elements
+        pass
 
     @property
     def edges(self):
         """Return edges."""
-        return self._edges
+        pass
 
     @property
     def centroids(self):
         """Return the centroids of the elements."""
-        return self._centroids
+        pass
 
     @property
     def domain_indices(self):
         """Return domain indices."""
-        return self._domain_indices
+        pass
 
     @property
     def element_edges(self):
@@ -216,12 +216,12 @@ class Grid(object):
         in the jth element.
 
         """
-        return self._element_edges
+        pass
 
     @property
     def device_interfaces(self):
         """Return the dictionary of device interfaces for the grid."""
-        return self._device_interfaces
+        pass
 
     @property
     def as_array(self):
@@ -233,7 +233,7 @@ class Grid(object):
         can be found in [9 * e, 9 * (e + 1)].
 
         """
-        return self.vertices.T[self.elements.flatten(order="F"), :].flatten(order="C")
+        pass
 
     @property
     def bounding_box(self):
@@ -245,66 +245,62 @@ class Grid(object):
         contains (xmax, ymax, zmax).
 
         """
-        box = _np.empty((3, 2), dtype="float64")
-        box[:, 0] = _np.min(self.vertices, axis=1)
-        box[:, 1] = _np.max(self.vertices, axis=1)
-
-        return box
+        pass
 
     @property
     def volumes(self):
         """Return element volumes."""
-        return self._volumes
+        pass
 
     @property
     def diameters(self):
         """Return element diameters."""
-        return self._diameters
+        pass
 
     @property
     def maximum_element_diameter(self):
         """Return the maximum element diameter."""
-        return _np.max(self.diameters)
+        pass
 
     @property
     def minimum_element_diameter(self):
         """Return the maximum element diameter."""
-        return _np.min(self.diameters)
+        pass
 
     @property
     def normals(self):
         """Return normals."""
-        return self._normals
+        pass
 
     @property
     def jacobians(self):
         """Return Jacobians."""
-        return self._jacobians
+        pass
 
     @property
     def integration_elements(self):
         """Return integration elements."""
-        return self._integration_elements
+        pass
 
     @property
     def jacobian_inverse_transposed(self):
         """Return the jacobian inverse transposed."""
-        return self._jacobian_inverse_transposed
+        pass
 
     @property
     def vertex_on_boundary(self):
         """Return vertex boundary information."""
-        return self._vertex_on_boundary
+        pass
 
     @property
     def edge_on_boundary(self):
         """Return edge boundary information."""
-        return self._edge_on_boundary
+        pass
 
     @property
     def edge_neighbors(self):
         """Return for each edge the list of neighboring elements.."""
-        return self._edge_neighbors
+        pass
 
     def data(self, precision="double"):
         """Return Numba container with all relevant grid data."""
@@ -318,19 +314,17 @@ class Grid(object):
     @property
     def vertex_neighbors(self):
         """Return for each vertex the list of neighboring elements."""
-        return self._vertex_neighbors
+        pass
 
     @property
     def barycentric_refinement(self):
         """Return the barycentric refinement of this grid."""
-        if self._barycentric_grid is None:
-            self._barycentric_grid = barycentric_refinement(self)
-        return self._barycentric_grid
+        pass
 
     @property
     def id(self):
         """Return a unique id for the grid."""
-        return self._id
+        pass
 
     def _scatter(self):
         """Initialise the grid on all workers."""
@@ -354,13 +348,11 @@ class Grid(object):
 
     def plot(self):
         """Plot the grid."""
-        from bempp_cl.api.external.viewers import visualize
-
-        visualize(self)
+        pass
 
     def get_element(self, index):
         """Return element with a given index."""
-        return Element(self, index)
+        pass
 
     def entity_iterator(self, codim):
         """Return an iterator for a given codim."""
@@ -430,38 +422,7 @@ class Grid(object):
 
     def refine(self):
         """Return a new grid with all elements refined."""
-        new_number_of_vertices = self.number_of_edges + self.number_of_vertices
-
-        new_vertices = _np.empty((3, new_number_of_vertices), dtype="float64", order="F")
-
-        new_vertices[:, : self.number_of_vertices] = self.vertices
-
-        # Each edge midpoint forms a new vertex.
-        new_vertices[:, self.number_of_vertices :] = 0.5 * (
-            self.vertices[:, self.edges[0, :]] + self.vertices[:, self.edges[1, :]]
-        )
-
-        new_elements = _np.empty((3, 4 * self.number_of_elements), order="F", dtype="uint32")
-
-        new_domain_indices = _np.repeat(self.domain_indices, 4)
-
-        for index, elem in enumerate(self.elements.T):
-            vertex0 = elem[0]
-            vertex1 = elem[1]
-            vertex2 = elem[2]
-            vertex01 = self.element_edges[0, index] + self.number_of_vertices
-            vertex20 = self.element_edges[1, index] + self.number_of_vertices
-            vertex12 = self.element_edges[2, index] + self.number_of_vertices
-
-            new_elements[:, 4 * index] = [vertex0, vertex01, vertex20]
-
-            new_elements[:, 4 * index + 1] = [vertex01, vertex1, vertex12]
-
-            new_elements[:, 4 * index + 2] = [vertex12, vertex2, vertex20]
-
-            new_elements[:, 4 * index + 3] = [vertex01, vertex12, vertex20]
-
-        return Grid(new_vertices, new_elements, new_domain_indices)
+        pass
 
     def _compute_vertex_neighbors(self):
         """Return all elements adjacent to a given vertex."""
@@ -772,42 +733,42 @@ class ElementGeometry(object):
     @property
     def corners(self):
         """Return corners."""
-        return self._grid.vertices[:, self._grid.elements[:, self._index]]
+        pass
 
     @property
     def jacobian(self):
         """Return jacobian."""
-        return self._grid.jacobians[self._index]
+        pass
 
     @property
     def integration_element(self):
         """Return integration element."""
-        return self._grid.integration_elements[self._index]
+        pass
 
     @property
     def jacobian_inverse_transposed(self):
         """Return Jacobian inverse transposed."""
-        return self._grid.jacobian_inverse_transposed[self._index]
+        pass
 
     @property
     def normal(self):
         """Return normal."""
-        return self._grid.normals[self._index]
+        pass
 
     @property
     def volume(self):
         """Return volume."""
-        return self._grid.volumes[self._index]
+        pass
 
     @property
     def diameter(self):
         """Return the diameter of the circumcircle."""
-        return self._grid.diameters[self._index]
+        pass
 
     @property
     def centroid(self):
         """Return the centroid of the element."""
-        return self._grid.centroids[self._index]
+        pass
 
     def local2global(self, points):
         """Map points in local coordinates to global."""
@@ -829,18 +790,17 @@ class Element(object):
     @property
     def grid(self):
         """Associated grid."""
-        return self._grid
+        pass
 
     @property
     def geometry(self):
         """Return geometry."""
-        grid = self._grid
-        return ElementGeometry(grid, self.index)
+        pass
 
     @property
     def domain_index(self):
         """Return the domain index."""
-        return self._grid.domain_indices[self.index]
+        pass
 
     def sub_entity_iterator(self, codim):
         """Return iterator over subentitites."""
@@ -893,7 +853,7 @@ class Vertex(object):
     @property
     def geometry(self):
         """Return geometry."""
-        return VertexGeometry(self._grid.vertices[:, self.index].reshape(3, 1))
+        pass
 
 
 class EdgeGeometry(object):
@@ -907,12 +867,12 @@ class EdgeGeometry(object):
     @property
     def corners(self):
         """Return the corners."""
-        return self._corners
+        pass
 
     @property
     def volume(self):
         """Return length of the edge."""
-        return self._volume
+        pass
 
 
 class Edge(object):
@@ -931,8 +891,7 @@ class Edge(object):
     @property
     def geometry(self):
         """Return geometry."""
-        grid = self._grid
-        return EdgeGeometry(grid.vertices[:, grid.edges[:, self.index]])
+        pass
 
 
 def get_element_to_vertex_matrix(vertices, elements):
@@ -1153,97 +1112,18 @@ def _vertices_from_edge_index(element, local_index):
 
 def grid_from_segments(grid, segments):
     """Return new grid from segments of existing grid."""
-    element_in_new_grid = _np.full(grid.number_of_elements, False)
-
-    for elem in range(grid.number_of_elements):
-        if grid.domain_indices[elem] in segments:
-            element_in_new_grid[elem] = True
-    new_elements = grid.elements[:, element_in_new_grid]
-    new_domain_indices = grid.domain_indices[element_in_new_grid]
-    vertex_indices = list(set(new_elements.ravel()))
-    new_vertices = grid.vertices[:, vertex_indices]
-    new_vertex_map = -_np.ones(grid.number_of_vertices, dtype=_np.int_)
-    new_vertex_map[vertex_indices] = _np.arange(len(vertex_indices))
-    new_elements = new_vertex_map[new_elements.ravel()].reshape(3, -1)
-
-    return Grid(new_vertices, new_elements, new_domain_indices)
+    pass
 
 
 @_numba.njit
 def _create_barycentric_connectivity_array(vertices, elements, element_edges, edges, number_of_edges):
     """Return the vertices and elements of refined barycentric grid."""
-    number_of_vertices = vertices.shape[1]
-    number_of_elements = elements.shape[1]
-    new_number_of_vertices = number_of_vertices + number_of_elements + number_of_edges
-    new_vertices = _np.empty((3, new_number_of_vertices), dtype=_np.float64)
-    new_elements = _np.empty((3, 6 * number_of_elements), dtype=_np.float64)
-
-    edge_to_vertex = -_np.ones(number_of_edges)
-
-    new_vertices[:, :number_of_vertices] = vertices
-
-    local_vertex_ids = _np.empty(3, dtype=_np.uint32)
-
-    for index in range(number_of_elements):
-        # Create barycentric mid-point
-        new_vertices[:, number_of_vertices] = 1.0 / 3 * _np.sum(vertices[:, elements[:, index]], axis=1)
-        midpoint_index = number_of_vertices
-        number_of_vertices += 1
-        for local_index in range(3):
-            edge_index = element_edges[local_index, index]
-            if edge_to_vertex[edge_index] > -1:
-                # Vertex already created
-                local_vertex_ids[local_index] = edge_to_vertex[edge_index]
-            else:
-                # Vertex needs to be created
-                new_vertices[:, number_of_vertices] = 0.5 * _np.sum(vertices[:, edges[:, edge_index]], axis=1)
-                local_vertex_ids[local_index] = number_of_vertices
-                edge_to_vertex[edge_index] = number_of_vertices
-                number_of_vertices += 1
-            # Have created all necessary vertices. Now create the elements.
-            # New barycentric elements are created in anti-clockwise order
-            # starting with the triangle at the first vertex of the triangle
-            # and sharing a segment with the edge 0. The second triangle is
-            # along the same edge, but adjacent to vertex 1, and so on.
-
-        new_elements[0, 6 * index + 0] = elements[0, index]
-        new_elements[1, 6 * index + 0] = local_vertex_ids[0]
-        new_elements[2, 6 * index + 0] = midpoint_index
-
-        new_elements[0, 6 * index + 1] = elements[1, index]
-        new_elements[1, 6 * index + 1] = midpoint_index
-        new_elements[2, 6 * index + 1] = local_vertex_ids[0]
-
-        new_elements[0, 6 * index + 2] = elements[1, index]
-        new_elements[1, 6 * index + 2] = local_vertex_ids[2]
-        new_elements[2, 6 * index + 2] = midpoint_index
-
-        new_elements[0, 6 * index + 3] = elements[2, index]
-        new_elements[1, 6 * index + 3] = midpoint_index
-        new_elements[2, 6 * index + 3] = local_vertex_ids[2]
-
-        new_elements[0, 6 * index + 4] = elements[2, index]
-        new_elements[1, 6 * index + 4] = local_vertex_ids[1]
-        new_elements[2, 6 * index + 4] = midpoint_index
-
-        new_elements[0, 6 * index + 5] = elements[0, index]
-        new_elements[1, 6 * index + 5] = midpoint_index
-        new_elements[2, 6 * index + 5] = local_vertex_ids[1]
-
-    return new_vertices, new_elements
+    pass
 
 
 def barycentric_refinement(grid):
     """Return the barycentric refinement of a given grid."""
-    new_vertices, new_elements = _create_barycentric_connectivity_array(
-        grid.vertices,
-        grid.elements,
-        grid.element_edges,
-        grid.edges,
-        grid.number_of_edges,
-    )
-
-    return Grid(new_vertices, new_elements, _np.repeat(grid.domain_indices, 6), scatter=False)
+    pass
 
 
 def union(grids, domain_indices=None, swapped_normals=None, normalize_domain_indices=True):
@@ -1332,76 +1212,7 @@ def enumerate_vertex_adjacent_elements(grid, support_elements, swapped_normals=N
     anti-clockwise order with respect to the natural normal directions of the elements.
     Moreover, all tuples represent elements in anti-clockwise order.
     """
-    if swapped_normals is None:
-        swapped_normals = []
-
-    vertex_edges = [[] for _ in range(grid.vertices.shape[1])]
-
-    for element_index in support_elements:
-        for local_index, edge_index in enumerate(grid.element_edges[:, element_index]):
-            for ind in range(2):
-                vertex_edges[grid.edges[ind, edge_index]].append((element_index, local_index))
-
-    for vertex_index, neighbors in enumerate(vertex_edges):
-        # First sort by element
-        if not neighbors:
-            # Continue if empty
-            continue
-        # Now sort each list so that edges appear in anti-clockwise order according
-        # to neighboring edges.
-
-        # Swap the edges in each element so
-        # that they have edges in anti-clockwise order
-        locally_sorted_neighbors = []
-        while neighbors:
-            # Take first element in list
-            elem1 = neighbors.pop()
-            for index, elem2 in enumerate(neighbors):
-                # Find index of next list element associated
-                # with the same grid element
-                if elem2[0] == elem1[0]:
-                    neighbors.pop(index)
-                    break
-            # Check if the two edges in the found element entries
-            # are in clockwise or anti-clockwise order.
-            # Resort accordingly
-            if grid.domain_indices[elem1[0]] in swapped_normals:
-                if elem1[1] == (1 + elem2[1]) % 3:
-                    locally_sorted_neighbors.append((elem1[0], elem1[1], elem2[1]))
-                else:
-                    locally_sorted_neighbors.append((elem1[0], elem2[1], elem1[1]))
-            else:
-                if elem1[1] == (1 + elem2[1]) % 3:
-                    locally_sorted_neighbors.append((elem1[0], elem2[1], elem1[1]))
-                else:
-                    locally_sorted_neighbors.append((elem1[0], elem1[1], elem2[1]))
-
-        # locally sorted neighbors now has triplets (elem_index, local_ind1, local_ind2) of
-        # one element index and two associated edge indices that are anti-clockwise sorted.
-        sorted_neighbors = []
-        sorted_neighbors.append(locally_sorted_neighbors.pop())
-        while locally_sorted_neighbors:
-            found = False
-            for index, elem in enumerate(locally_sorted_neighbors):
-                # Check if element is successor of last element in sorted list
-                last = sorted_neighbors[-1]
-                first = sorted_neighbors[0]
-                if grid.data().element_edges[elem[1], elem[0]] == grid.data().element_edges[last[2], last[0]]:
-                    locally_sorted_neighbors.pop(index)
-                    found = True
-                    sorted_neighbors.append(elem)
-                    break
-                if grid.data().element_edges[elem[2], elem[0]] == grid.data().element_edges[first[1], first[0]]:
-                    locally_sorted_neighbors.pop(index)
-                    found = True
-                    sorted_neighbors.insert(0, elem)
-                    break
-            if not found:
-                raise Exception("Two elements seem to be connected only by a vertex, not by an edge.")
-
-        vertex_edges[vertex_index] = sorted_neighbors
-
-    return vertex_edges
+    pass
 
 
 @_numba.njit
@@ -1442,21 +1253,7 @@ def _numba_enumerate_edges(elements, edge_tuple_to_index):
 
 def _grid_scatter_worker(grid_id, array_proxies):
     """Assign a new grid on the worker."""
-    from bempp_cl.api.utils import pool
-    from bempp_cl.api.grid.grid import Grid
-    from bempp_cl.api import log
-
-    vertices, elements, domain_indices = pool.from_buffer(array_proxies)
-
-    # if not pool.has_key(grid_id):
-    if grid_id not in pool:
-        pool.insert_data(
-            grid_id,
-            Grid(vertices.copy(), elements.copy(), domain_indices.copy(), grid_id),
-        )
-        log(f"Copied grid with id {grid_id} to worker {pool.get_id()}", "debug")
-    else:
-        log(f"Use cached grid with id {grid_id} on worker {pool.get_id()}", "debug")
+    pass
 
 
 @_numba.njit
@@ -1493,161 +1290,26 @@ def grid_to_points(grid_data, local_points):
 
 
 def _get_barycentric_support(truncate_at_segment_edge, grid, bary_grid, coarse_space):
-    coarse_support = _np.zeros(grid.entity_count(0), dtype=_np.bool_)
-    coarse_support[coarse_space.support_elements] = True
-
-    if not truncate_at_segment_edge:
-        for global_dof_index in range(coarse_space.global_dof_count):
-            local_dofs = coarse_space.global2local[global_dof_index]
-            edge_index = grid.data().element_edges[local_dofs[0][1], local_dofs[0][0]]
-            for v in range(2):
-                vertex = grid.data().edges[v, edge_index]
-                start = grid.vertex_neighbors.indexptr[vertex]
-                end = grid.vertex_neighbors.indexptr[vertex + 1]
-                for cell in grid.vertex_neighbors.indices[start:end]:
-                    coarse_support[cell] = True
-
-    coarse_support_elements = _np.array([i for i, j in enumerate(coarse_support) if j])
-    number_of_support_elements = len(coarse_support_elements)
-
-    bary_support_elements = 6 * _np.repeat(coarse_support_elements, 6) + _np.tile(
-        _np.arange(6), number_of_support_elements
-    )
-
-    support = _np.zeros(bary_grid.number_of_elements, dtype=_np.bool_)
-    support[bary_support_elements] = True
-
-    bary_support_size = len(bary_support_elements)
-
-    return support, bary_support_size, bary_support_elements
+    pass
 
 
 def _get_data_multipliers(support, bary_grid, bary_support_elements, swapped_normals, coarse_space, bary_support_size):
-    bary_vertex_to_edge = enumerate_vertex_adjacent_elements(bary_grid, bary_support_elements, swapped_normals)
-
-    edge_vectors = bary_grid.vertices[:, bary_grid.edges[0, :]] - bary_grid.vertices[:, bary_grid.edges[1, :]]
-
-    edge_lengths = _np.linalg.norm(edge_vectors, axis=0)
-
-    normal_multipliers = _np.repeat(coarse_space.normal_multipliers, 6)
-    local2global = _np.zeros((bary_grid.number_of_elements, 3), dtype="uint32")
-    local_multipliers = _np.zeros((bary_grid.number_of_elements, 3), dtype="uint32")
-
-    local2global[support] = _np.arange(3 * bary_support_size).reshape(bary_support_size, 3)
-
-    local_multipliers[support] = 1
-
-    return bary_vertex_to_edge, local2global, edge_lengths, normal_multipliers, local_multipliers
+    pass
 
 
 def _get_barycentric_edges_associated_to_vertex(vertex_index, bary_vertex_to_edge, bary_element, bary_grid):
     """Get all the barycentryc vertices of the elements associated to a reference edge."""
-    # Get barycentric elements associated to a vertex
-    for ind, elem in enumerate(bary_vertex_to_edge[vertex_index]):
-        if bary_element == elem[0]:
-            break
-
-    # Get all the relevant barycentric edges starting to count above ind
-    num_bary_elements = len(bary_vertex_to_edge[vertex_index])
-    vertex_edges = []
-    for index in range(num_bary_elements):
-        elem_edge_pair = bary_vertex_to_edge[vertex_index][(index + ind) % num_bary_elements]
-        for n in range(1, 3):
-            vertex_edges.append((elem_edge_pair[0], elem_edge_pair[n]))
-    edges = []
-    for vertex in vertex_edges:
-        edges.append(bary_grid.data().element_edges[vertex[1]][vertex[0]])
-    set_edges = set(edges)
-    sorted_edges = []
-    new_vertex_edges = []
-    ref_edge = 0
-
-    for el in set_edges:
-        # edges.count(el) == 1 means that the edge is associated to one element,
-        # therefore, it is a barycentric element on the border of a on open geometry.
-        # vertex_edges[edges.index(el)][1] == 1 indicates that the barycentric element
-        # on the border is the first one anti-clock-wise.
-        if edges.count(el) == 1 and vertex_edges[edges.index(el)][1] == 1:
-            sorted_edges.append(el)
-            new_vertex_edges.append(vertex_edges[edges.index(el)])
-
-    # If the basis function is on the border, sort the rest of the elements accordingly.
-    # The basis functions on the borders do not need to remove the reference edge.
-    if len(sorted_edges) > 0:
-        new_vertex_edges, sorted_edges = _sort_vertex_edges(
-            vertex_edges, edges, set_edges, sorted_edges, new_vertex_edges, 1
-        )
-        sorted_edges = sorted(set(sorted_edges), key=sorted_edges.index, reverse=True)
-        new_vertex_edges = sorted(set(new_vertex_edges), key=new_vertex_edges.index, reverse=True)
-        ref_edge = sorted_edges.index(bary_grid.data().element_edges[vertex_edges[0][1]][vertex_edges[0][0]])
-    else:
-        # If the first element is not on the border, sorting is not necessary
-        # and we remove the barycentric edges that lie on the reference edge.
-        vertex_edges.pop(0)
-        vertex_edges.pop(-1)
-
-    return vertex_edges, sorted_edges, num_bary_elements // 2, ref_edge
+    pass
 
 
 def get_vertex_edges(vertex_index, bary_vertex_to_edge, bary_element, bary_grid):
     """Get all the barycentryc vertices of the elements associated to a reference edge."""
-    for ind, elem in enumerate(bary_vertex_to_edge[vertex_index]):
-        if bary_element == elem[0]:
-            break
-    # Get all the relevant edges starting to count above
-    # ind
-    num_bary_elements = len(bary_vertex_to_edge[vertex_index])
-    vertex_edges = []
-    for index in range(num_bary_elements):
-        elem_edge_pair = bary_vertex_to_edge[vertex_index][(index + ind) % num_bary_elements]
-        for n in range(1, 3):
-            vertex_edges.append((elem_edge_pair[0], elem_edge_pair[n]))
-    edges = []
-    for vertex in vertex_edges:
-        edges.append(bary_grid.data().element_edges[vertex[1]][vertex[0]])
-    set_edges = set(edges)
-    sorted_edges = []
-    new_vertex_edges = []
-    ref_edge = 0
-
-    for el in set_edges:
-        if edges.count(el) == 1 and vertex_edges[edges.index(el)][1] == 1:
-            sorted_edges.append(el)
-            new_vertex_edges.append(vertex_edges[edges.index(el)])
-
-    if len(sorted_edges) > 0:
-        new_vertex_edges, sorted_edges = _sort_vertex_edges(
-            vertex_edges, edges, set_edges, sorted_edges, new_vertex_edges, 1
-        )
-        sorted_edges = sorted(set(sorted_edges), key=sorted_edges.index, reverse=True)
-        new_vertex_edges = sorted(set(new_vertex_edges), key=new_vertex_edges.index, reverse=True)
-        ref_edge = sorted_edges.index(bary_grid.data().element_edges[vertex_edges[0][1]][vertex_edges[0][0]])
-    else:
-        # We do not want the reference edge part of this list
-        vertex_edges.pop(0)
-        vertex_edges.pop(-1)
-
-    return vertex_edges, sorted_edges, num_bary_elements // 2, ref_edge
+    pass
 
 
 def _sort_vertex_edges(vertex_edges, edges, set_edges, sorted_edges, new_vertex_edges, edge_number):
     """Sort edges anti clock-wise when the basis function lies on the border of a geometry."""
-    if edge_number == 1:
-        for element in vertex_edges:
-            if element[0] == new_vertex_edges[-1][0] and element[1] == 0:
-                sorted_edges.append(edges[vertex_edges.index((new_vertex_edges[-1][0], 0))])
-                new_vertex_edges.append(element)
-    else:
-        indexes = [ind for ind, el in enumerate(edges) if el == sorted_edges[-1]]
-        if vertex_edges[indexes[0]][1] == 1:
-            sorted_edges.append(sorted_edges[-1])
-            new_vertex_edges.append(vertex_edges[indexes[0]])
-        elif vertex_edges[indexes[1]][1] == 1:
-            sorted_edges.append(sorted_edges[-1])
-            new_vertex_edges.append(vertex_edges[indexes[1]])
-    if len(new_vertex_edges) < len(vertex_edges):
-        return _sort_vertex_edges(vertex_edges, edges, set_edges, sorted_edges, new_vertex_edges, 1 - edge_number)
-    return new_vertex_edges, sorted_edges
+    pass
 
 
 def _get_bary_coefficients(
@@ -1665,105 +1327,19 @@ def _get_bary_coefficients(
     ref_edge2,
 ):
     """Obtain the edge coefficients associated to the barycentric edges of a grid."""
-    values = []
-    bary_dofs = []
-    coarse_dofs = []
-
-    # Check whether any of the poles of the BC basis function is located on the border of a geometry.
-    border_edges1 = _check_if_border_edges(vertex_edges1, bary_grid)
-    border_edges2 = _check_if_border_edges(vertex_edges2, bary_grid)
-
-    if border_edges1 and not border_edges2:
-        aux_values, aux_bary_dofs, aux_coarse_dofs = _border_barycentric_edges_coefficients(
-            edge_lengths, vertex_edges1, sorted_edges1, bary_grid, local2global, -1.0, nc1, global_dof_index, ref_edge1
-        )
-        values += aux_values
-        bary_dofs += aux_bary_dofs
-        coarse_dofs += aux_coarse_dofs
-        aux_values, aux_bary_dofs, aux_coarse_dofs = _interior_barycentric_edges_coefficients(
-            edge_lengths, vertex_edges2, bary_grid, local2global, 1.0, nc2, global_dof_index
-        )
-        values += aux_values
-        bary_dofs += aux_bary_dofs
-        coarse_dofs += aux_coarse_dofs
-    elif not border_edges1 and border_edges2:
-        aux_values, aux_bary_dofs, aux_coarse_dofs = _interior_barycentric_edges_coefficients(
-            edge_lengths, vertex_edges1, bary_grid, local2global, -1.0, nc1, global_dof_index
-        )
-        values += aux_values
-        bary_dofs += aux_bary_dofs
-        coarse_dofs += aux_coarse_dofs
-        aux_values, aux_bary_dofs, aux_coarse_dofs = _border_barycentric_edges_coefficients(
-            edge_lengths, vertex_edges2, sorted_edges2, bary_grid, local2global, 1.0, nc2, global_dof_index, ref_edge2
-        )
-        values += aux_values
-        bary_dofs += aux_bary_dofs
-        coarse_dofs += aux_coarse_dofs
-    elif border_edges1 and border_edges2:
-        aux_values, aux_bary_dofs, aux_coarse_dofs = _border_barycentric_edges_coefficients(
-            edge_lengths, vertex_edges1, sorted_edges1, bary_grid, local2global, -1.0, nc1, global_dof_index, ref_edge1
-        )
-        values += aux_values
-        bary_dofs += aux_bary_dofs
-        coarse_dofs += aux_coarse_dofs
-        aux_values, aux_bary_dofs, aux_coarse_dofs = _border_barycentric_edges_coefficients(
-            edge_lengths, vertex_edges2, sorted_edges2, bary_grid, local2global, 1.0, nc2, global_dof_index, ref_edge2
-        )
-        values += aux_values
-        bary_dofs += aux_bary_dofs
-        coarse_dofs += aux_coarse_dofs
-    else:
-        aux_values, aux_bary_dofs, aux_coarse_dofs = _interior_barycentric_edges_coefficients(
-            edge_lengths, vertex_edges1, bary_grid, local2global, -1.0, nc1, global_dof_index
-        )
-        values += aux_values
-        bary_dofs += aux_bary_dofs
-        coarse_dofs += aux_coarse_dofs
-        aux_values, aux_bary_dofs, aux_coarse_dofs = _interior_barycentric_edges_coefficients(
-            edge_lengths, vertex_edges2, bary_grid, local2global, 1.0, nc2, global_dof_index
-        )
-        values += aux_values
-        bary_dofs += aux_bary_dofs
-        coarse_dofs += aux_coarse_dofs
-    return values, bary_dofs, coarse_dofs
+    pass
 
 
 def _check_if_border_edges(vertex_edges, bary_grid):
     """Check if an edge belongs to the border of the grid."""
-    border_edges = False
-    for edge in vertex_edges:
-        elem_index, local_edge_index = edge[:]
-        edge_index = bary_grid.data().element_edges[local_edge_index, elem_index]
-        neighbors = bary_grid.edge_neighbors[edge_index]
-        if len(neighbors) == 1:
-            border_edges = True
-            break
-    return border_edges
+    pass
 
 
 def _border_barycentric_edges_coefficients(
     edge_lengths, vertex_edges, sorted_edges, bary_grid, local2global, sign, nc, global_dof_index, ref_edge
 ):
     """Calculate barycentric edge coefficients associated to an interior vertex of the grid."""
-    values = []
-    bary_dofs = []
-    coarse_dofs = []
-    count = 0
-    signs = sign * _np.array([-1.0, 1.0])
-    for edge in vertex_edges:
-        elem_index, local_edge_index = edge[:]
-        edge_length = edge_lengths[bary_grid.data().element_edges[local_edge_index, elem_index]]
-        count = sorted_edges.index(bary_grid.data().element_edges[local_edge_index, elem_index])
-
-        bary_dofs.append(local2global[elem_index, local_edge_index])
-        coarse_dofs.append(global_dof_index)
-        if count < ref_edge:
-            values.append(signs[local_edge_index] * (1 - nc) / (nc * edge_length))
-        elif count == ref_edge:
-            values.append(signs[local_edge_index] * (2 - nc) / (2 * nc * edge_length))
-        else:
-            values.append(signs[local_edge_index] * 1.0 / (nc * edge_length))
-    return values, bary_dofs, coarse_dofs
+    pass
 
 
 def _interior_barycentric_edges_coefficients(
@@ -1773,20 +1349,7 @@ def _interior_barycentric_edges_coefficients(
 
     (eg: vertex on the edge of a screen).
     """
-    values = []
-    bary_dofs = []
-    coarse_dofs = []
-    count = 0
-    for index, edge in enumerate(vertex_edges):
-        if index % 2 == 0:
-            count += 1
-        elem_index, local_edge_index = edge[:]
-        edge_length = edge_lengths[bary_grid.data().element_edges[local_edge_index, elem_index]]
-        bary_dofs.append(local2global[elem_index, local_edge_index])
-        coarse_dofs.append(global_dof_index)
-        values.append(sign * (nc - count) / (2 * nc * edge_length))
-        sign *= -1
-    return values, bary_dofs, coarse_dofs
+    pass
 
 
 def _get_coefficients_reference_edge(
@@ -1800,26 +1363,4 @@ def _get_coefficients_reference_edge(
     bary_lower_plus,
 ):
     """Calculate upper and lower coefficients of the barycentric edges associated to a reference edge."""
-    values = []
-    bary_dofs = []
-    coarse_dofs = []
-
-    coarse_dofs.append(global_dof_index)
-    coarse_dofs.append(global_dof_index)
-    coarse_dofs.append(global_dof_index)
-    coarse_dofs.append(global_dof_index)
-
-    edge_length_upper = edge_lengths[bary_grid.data().element_edges[2, bary_upper_minus]]
-    edge_length_lower = edge_lengths[bary_grid.data().element_edges[2, bary_lower_minus]]
-
-    bary_dofs.append(local2global[bary_upper_minus, 2])
-    bary_dofs.append(local2global[bary_upper_plus, 2])
-    bary_dofs.append(local2global[bary_lower_minus, 2])
-    bary_dofs.append(local2global[bary_lower_plus, 2])
-
-    values.append(1.0 / (2 * edge_length_upper))
-    values.append(-1.0 / (2 * edge_length_upper))
-    values.append(-1.0 / (2 * edge_length_lower))
-    values.append(1.0 / (2 * edge_length_lower))
-
-    return values, bary_dofs, coarse_dofs
+    pass

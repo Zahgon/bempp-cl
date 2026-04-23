@@ -205,17 +205,7 @@ class FmmAssembler(_assembler.AssemblerBase):
 
     def matvec(self, x):
         """Perform a matvec."""
-        ndim = len(x.shape)
-
-        if ndim > 2:
-            raise ValueError("x must have shape (N, ) or (N, 1), where N is number of elements.")
-
-        result = self._evaluator(x.ravel())
-
-        if ndim == 1:
-            return result
-        else:
-            return result.reshape([-1, 1])
+        pass
 
 
 def make_scalar_hypersingular(operator_descriptor, fmm_interface, domain, dual_to_range):
@@ -246,49 +236,15 @@ def make_scalar_hypersingular(operator_descriptor, fmm_interface, domain, dual_t
 
     def evaluate_laplace_hypersingular(x):
         """Evaluate the Laplace hypersingular kernel."""
-        fmm_res0 = target_curls_trans[0] @ fmm_interface.evaluate(source_curls[0] @ x)[:, 0]
-        fmm_res1 = target_curls_trans[1] @ fmm_interface.evaluate(source_curls[1] @ x)[:, 0]
-        fmm_res2 = target_curls_trans[2] @ fmm_interface.evaluate(source_curls[2] @ x)[:, 0]
-
-        return fmm_res0 + fmm_res1 + fmm_res2 + singular_part @ x
+        pass
 
     def evaluate_helmholtz_hypersingular(x):
         """Evaluate the Helmholtz hypersingular kernel."""
-        wavenumber = operator_descriptor.options[0] + 1j * operator_descriptor.options[1]
-        x_transformed = source_map @ x
-
-        fmm_res0 = target_curls_trans[0] @ fmm_interface.evaluate(source_curls[0] @ x)[:, 0]
-        fmm_res1 = target_curls_trans[1] @ fmm_interface.evaluate(source_curls[1] @ x)[:, 0]
-        fmm_res2 = target_curls_trans[2] @ fmm_interface.evaluate(source_curls[2] @ x)[:, 0]
-
-        first_part = fmm_res0 + fmm_res1 + fmm_res2
-
-        fmm_n1 = target_normals[:, 0] * fmm_interface.evaluate(source_normals[:, 0] * x_transformed)[:, 0]
-        fmm_n2 = target_normals[:, 1] * fmm_interface.evaluate(source_normals[:, 1] * x_transformed)[:, 0]
-        fmm_n3 = target_normals[:, 2] * fmm_interface.evaluate(source_normals[:, 2] * x_transformed)[:, 0]
-
-        second_part = target_map @ (fmm_n1 + fmm_n2 + fmm_n3)
-
-        return first_part - wavenumber * wavenumber * second_part + singular_part @ x
+        pass
 
     def evaluate_modified_helmholtz_hypersingular(x):
         """Evaluate the modified Helmholtz hypersingular kernel."""
-        wavenumber = operator_descriptor.options[0]
-        x_transformed = source_map @ x
-
-        fmm_res0 = target_curls_trans[0] @ fmm_interface.evaluate(source_curls[0] @ x)[:, 0]
-        fmm_res1 = target_curls_trans[1] @ fmm_interface.evaluate(source_curls[1] @ x)[:, 0]
-        fmm_res2 = target_curls_trans[2] @ fmm_interface.evaluate(source_curls[2] @ x)[:, 0]
-
-        first_part = fmm_res0 + fmm_res1 + fmm_res2
-
-        fmm_n1 = target_normals[:, 0] * fmm_interface.evaluate(source_normals[:, 0] * x_transformed)[:, 0]
-        fmm_n2 = target_normals[:, 1] * fmm_interface.evaluate(source_normals[:, 1] * x_transformed)[:, 0]
-        fmm_n3 = target_normals[:, 2] * fmm_interface.evaluate(source_normals[:, 2] * x_transformed)[:, 0]
-
-        second_part = target_map @ (fmm_n1 + fmm_n2 + fmm_n3)
-
-        return first_part + wavenumber * wavenumber * second_part + singular_part @ x
+        pass
 
     if operator_descriptor.identifier == "laplace_hypersingular_boundary":
         return evaluate_laplace_hypersingular
@@ -317,29 +273,15 @@ def make_default_scalar(operator_descriptor, fmm_interface, domain, dual_to_rang
 
     def evaluate_single_layer(x):
         """Actually evaluate single layer."""
-        x_transformed = source_map @ x
-        fmm_res = fmm_interface.evaluate(x_transformed)[:, 0]
-        return target_map @ fmm_res + singular_part @ x
+        pass
 
     def evaluate_adjoint_double_layer(x):
         """Actually evaluate adjoint double layer."""
-        import numpy as np
-
-        x_transformed = source_map @ x
-        fmm_res = np.sum(fmm_interface.evaluate(x_transformed)[:, 1:] * target_normals, axis=1)
-        return target_map @ fmm_res + singular_part @ x
+        pass
 
     def evaluate_double_layer(x):
         """Actually evaluate double layer."""
-        x_transformed = source_map @ x
-
-        fmm_res1 = fmm_interface.evaluate(source_normals[:, 0] * x_transformed)[:, 1]
-        fmm_res2 = fmm_interface.evaluate(source_normals[:, 1] * x_transformed)[:, 2]
-        fmm_res3 = fmm_interface.evaluate(source_normals[:, 2] * x_transformed)[:, 3]
-
-        fmm_res = -(fmm_res1 + fmm_res2 + fmm_res3)
-
-        return target_map @ fmm_res + singular_part @ x
+        pass
 
     if "single" in operator_descriptor.identifier:
         return evaluate_single_layer
@@ -655,17 +597,11 @@ def make_default_scalar_potential(operator_descriptor, fmm_interface, space):
 
     def evaluate_single_layer(x):
         """Evaluate the single-layer operator."""
-        return fmm_interface.evaluate(source_map @ x)[:, 0].reshape([1, -1])
+        pass
 
     def evaluate_double_layer(x):
         """Evaluate the double-layer operator."""
-        x_transformed = source_map @ x
-
-        fmm0 = fmm_interface.evaluate(source_normals[:, 0] * x_transformed)[:, 1]
-        fmm1 = fmm_interface.evaluate(source_normals[:, 1] * x_transformed)[:, 2]
-        fmm2 = fmm_interface.evaluate(source_normals[:, 2] * x_transformed)[:, 3]
-
-        return -(fmm0 + fmm1 + fmm2).reshape([1, -1])
+        pass
 
     if "single" in operator_descriptor.identifier:
         return evaluate_single_layer

@@ -26,13 +26,7 @@ class PotentialOperator(object):
 
     def _is_compatible(self, other):
         """Check compatibility with other potential operator."""
-        import numpy as np
-
-        return (
-            self.component_count == other.component_count
-            and np.linalg.norm(self.evaluation_points - other.evaluation_points, ord=np.inf) == 0
-            and self.space.is_compatible(other.space)
-        )
+        pass
 
     def __add__(self, obj):
         """Add."""
@@ -77,17 +71,17 @@ class PotentialOperator(object):
     @property
     def space(self):
         """Return the underlying function space."""
-        return self._evaluator.space
+        pass
 
     @property
     def component_count(self):
         """Return number of components of the potential (1 for scalar potentials)."""
-        return self._evaluator.kernel_dimension
+        pass
 
     @property
     def evaluation_points(self):
         """Return the evaluation points."""
-        return self._evaluator.points
+        pass
 
 
 class _ScaledPotentialOperator(PotentialOperator):
@@ -113,17 +107,17 @@ class _ScaledPotentialOperator(PotentialOperator):
     @property
     def space(self):
         """Return the underlying function space."""
-        return self._op.space
+        pass
 
     @property
     def component_count(self):
         """Return number of components of the potential (1 for scalar potentials)."""
-        return self._op.component_count
+        pass
 
     @property
     def evaluation_points(self):
         """Return the evaluation points."""
-        return self._op.points
+        pass
 
 
 class _SumPotentialOperator(PotentialOperator):
@@ -153,14 +147,14 @@ class _SumPotentialOperator(PotentialOperator):
     @property
     def space(self):
         """Return the underlying function space."""
-        return self._op1.space
+        pass
 
     @property
     def component_count(self):
         """Return number of components of the potential (1 for scalar potentials)."""
-        return self._op1.component_count
+        pass
 
     @property
     def evaluation_points(self):
         """Return the evaluation points."""
-        return self._op1.points
+        pass

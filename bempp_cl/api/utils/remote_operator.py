@@ -39,34 +39,11 @@ class RemoteManager:
 
     def register(self, op):
         """Register operator for remote execution."""
-        tag = self._tags_counter
-        rank = self._rank_counter
-
-        self._op_data[tag] = op
-        self._op_location[tag] = rank
-        self._tags[op] = tag
-
-        self._tags_counter += 1
-        self._rank_counter = (1 + self._rank_counter) % MPI_SIZE
-        if self._rank_counter == 0:
-            self._rank_counter = 1
+        pass
 
     def execute_worker(self):
         """Execute on workers."""
-        while True:
-            msg, tag, data = self.receive_data(0)
-
-            if msg == "SHUTDOWN":
-                break
-            elif msg == "ASSEMBLE":
-                self._op_data[tag].weak_form()
-            elif msg == "SYNCHRONIZE":
-                self.send_data("SYNCHRONIZED", 0, tag)
-            elif msg == "GET_DTYPE":
-                self.send_data(_np.dtype(self._op_data[tag].weak_form().dtype).name, 0, tag)
-            elif msg == "DATA":
-                result = self._op_data[tag].weak_form() @ data
-                self.send_data("DATA", 0, tag, result)
+        pass
 
     def send_data(self, msg, dest, operator_tag=None, data=None):
         """Send data to destination rank."""
@@ -84,7 +61,7 @@ class RemoteManager:
 
     def send_error(self, msg, operator_tag):
         """Send error message to master."""
-        COMM.send(Message(msg, operator_tag=operator_tag), dest=0)
+        pass
 
     def receive_data(self, source):
         """Receive data."""
@@ -105,17 +82,11 @@ class RemoteManager:
 
     def submit_computation(self, op, x):
         """Submit computation to operator."""
-        tag = self._tags[op]
-        rank = self._op_location[tag]
-
-        self.send_data("DATA", rank, tag, x)
+        pass
 
     def receive_result(self, op):
         """Receive result from a specific operator."""
-        tag = self._tags[op]
-        rank = self._op_location[tag]
-        _, _, data = self.receive_data(rank)
-        return data
+        pass
 
     def assemble(self, op):
         """Assemble a given remote operator."""
@@ -140,11 +111,7 @@ class RemoteManager:
 
     def shutdown(self):
         """Shutdown all workers."""
-        if MPI_SIZE == 0:
-            return
-
-        for worker in range(1, MPI_SIZE):
-            self.send_data("SHUTDOWN", worker)
+        pass
 
     def _group_by_rank(self, tags):
         """
@@ -156,33 +123,11 @@ class RemoteManager:
         ranks. This allows to distribute the computations effectively
         on the ranks.
         """
-        output = []
-
-        tags_with_indices = {index: tag for index, tag in enumerate(tags)}
-
-        while len(tags_with_indices) > 0:
-            current_indices = []
-            current_ranks = []
-            for index, tag in tags_with_indices.items():
-                rank = self._op_location[tag]
-                if rank not in current_ranks:
-                    current_indices.append(index)
-                    current_ranks.append(rank)
-            for index in current_indices:
-                del tags_with_indices[index]
-            output.append(current_indices)
-
-        return output
+        pass
 
     def assemble_parallel(self, ops):
         """Assemble a list of operators in parallel."""
-        tags = [self._tags[op] for op in ops]
-        grouped_indices = self._group_by_rank(tags)
-
-        for index_list in grouped_indices:
-            for index in index_list:
-                self.assemble(ops[index])
-            self.barrier()
+        pass
 
     def compute_parallel(self, tasks):
         """
@@ -201,25 +146,12 @@ class RemoteManager:
         and are scheduled correctly.
 
         """
-        tags = [self._tags[op] for op, _ in tasks]
-
-        results = len(tasks) * [None]
-        grouped_indices = self._group_by_rank(tags)
-
-        for index_list in grouped_indices:
-            for index in index_list:
-                op, data = tasks[index]
-                self.submit_computation(op, data)
-            for index in index_list:
-                op, data = tasks[index]
-                results[index] = self.receive_result(op)
-
-        return results
+        pass
 
     @property
     def tags(self):
         """Return tags."""
-        return self._tags
+        pass
 
 
 def get_remote_manager():
@@ -342,58 +274,15 @@ class RemoteBlockedDiscreteOperator(_DiscreteOperatorBase):
 
     def _matvec(self, x):
         """Perform matrix vector multiplication."""
-        from bempp_cl.api.utils.data_types import combined_type
-
-        if not self._fill_complete():
-            raise ValueError("Not all rows or columns contain operators.")
-
-        ndims = len(x.shape)
-        x = x.ravel()
-
-        row_dim = 0
-        res = _np.zeros(self.shape[0], dtype=combined_type(self.dtype, x.dtype))
-
-        compute_tasks = []
-
-        # Submit the computations
-        for i in range(self._ndims[0]):
-            col_dim = 0
-            for j in range(self._ndims[1]):
-                if self._tags[i, j] != -1:
-                    # If self._tags[i, j] == -1 the operator is None
-                    local_x = x[col_dim : col_dim + self._cols[j]]
-                    compute_tasks.append((self._operators[i, j], local_x))
-                col_dim += self._cols[j]
-            row_dim += self._rows[i]
-
-        # Execute computations
-
-        compute_results = self._manager.compute_parallel(compute_tasks)
-
-        # Get results back
-        row_dim = 0
-        task_count = 0
-        for i in range(self._ndims[0]):
-            col_dim = 0
-            for j in range(self._ndims[1]):
-                if self._tags[i, j] == -1:
-                    continue
-                res[row_dim : row_dim + self._rows[i]] += compute_results[task_count]
-                task_count += 1
-            row_dim += self._rows[i]
-
-        if ndims == 2:
-            res = res.reshape(-1, 1)
-
-        return res
+        pass
 
     def _get_row_dimensions(self):
         """Return the number of rows."""
-        return self._rows
+        pass
 
     def _get_column_dimensions(self):
         """Return the number of columns."""
-        return self._cols
+        pass
 
     @property
     def A(self):

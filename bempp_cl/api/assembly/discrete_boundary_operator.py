@@ -54,11 +54,7 @@ class _DiscreteOperatorBase(_LinearOperator):
     @property
     def A(self):
         """Return dense matrix."""
-        warnings.warn(
-            "operator.A is deprecated and will be removed in a future version. Use operator.to_dense() instead.",
-            DeprecationWarning,
-        )
-        return self.to_dense()
+        pass
 
     def to_dense(self):
         """Return dense matrix."""
@@ -80,7 +76,7 @@ class _ScaledDiscreteOperator(_DiscreteOperatorBase):
 
     def _matvec(self, x):
         """Matvec."""
-        return self._alpha * (self._op @ x)
+        pass
 
     def to_dense(self):
         """Return dense matrix."""
@@ -108,7 +104,7 @@ class _SumDiscreteOperator(_DiscreteOperatorBase):
 
     def _matvec(self, x):
         """Evaluate matvec."""
-        return self._op1 @ x + self._op2 @ x
+        pass
 
     def to_dense(self):
         """Return dense matrix."""
@@ -136,7 +132,7 @@ class _ProductDiscreteOperator(_DiscreteOperatorBase):
 
     def _matvec(self, x):
         """Evaluate matvec."""
-        return self._op1 @ (self._op2 @ x)
+        pass
 
     def to_dense(self):
         """Return dense matrix."""
@@ -158,12 +154,7 @@ class GenericDiscreteBoundaryOperator(_DiscreteOperatorBase):
 
     def _matvec(self, x):
         """Mutliply the operator by a vector."""
-        if self._is_complex:
-            return self._evaluator.matvec(x)
-        if _np.iscomplexobj(x):
-            return self._evaluator.matvec(_np.real(x)) + 1j * self._evaluator.matvec(_np.imag(x))
-        else:
-            return self._evaluator.matvec(x)
+        pass
 
     def to_dense(self):
         """Return dense matrix."""
@@ -191,11 +182,7 @@ class DenseDiscreteBoundaryOperator(_DiscreteOperatorBase):
 
     def _matmat(self, x):
         """Multiply the operator by a matrix or operator."""
-        if _np.iscomplexobj(x) and not _np.iscomplexobj(self.to_dense()):
-            return self.to_dense().dot(_np.real(x).astype(self.dtype)) + 1j * self.to_dense().dot(
-                _np.imag(x).astype(self.dtype)
-            )
-        return self.to_dense().dot(x.astype(self.dtype))
+        pass
 
     def __add__(self, other):
         """Add two operators."""
@@ -241,7 +228,7 @@ class DenseDiscreteBoundaryOperator(_DiscreteOperatorBase):
 
     def _adjoint(self):
         """Adjoint of the operator."""
-        return DenseDiscreteBoundaryOperator(self.to_dense().conjugate().transpose())
+        pass
 
     def to_dense(self):
         """Return dense matrix."""
@@ -275,9 +262,7 @@ class DiagonalOperator(_DiscreteOperatorBase):
 
     def _matvec(self, x):
         """Multiply the operator by a vector."""
-        vec_shape = x.shape
-
-        return (self.get_diagonal() * x.ravel()).reshape(vec_shape)
+        pass
 
     def __add__(self, other):
         """Add."""
@@ -323,7 +308,7 @@ class DiagonalOperator(_DiscreteOperatorBase):
 
     def _adjoint(self):
         """Adjoint of the operator."""
-        return DiagonalOperator(self._values.conjugate())
+        pass
 
     def to_dense(self):
         """Return dense matrix."""
@@ -353,9 +338,7 @@ class SparseDiscreteBoundaryOperator(_DiscreteOperatorBase):
 
     def _matmat(self, vec):
         """Multiply the operator with a numpy vector or matrix x."""
-        if self.dtype == "float64" and _np.iscomplexobj(vec):
-            return self.to_sparse() * _np.real(vec) + 1j * (self.to_sparse() * _np.imag(vec))
-        return self.to_sparse() * vec
+        pass
 
     def _transpose(self):
         """Return the transpose of the discrete operator."""
@@ -363,7 +346,7 @@ class SparseDiscreteBoundaryOperator(_DiscreteOperatorBase):
 
     def _adjoint(self):
         """Return the adjoint of the discrete operator."""
-        return SparseDiscreteBoundaryOperator(self.to_sparse().transpose().conjugate())
+        pass
 
     def __add__(self, other):
         """Add."""
@@ -400,11 +383,7 @@ class SparseDiscreteBoundaryOperator(_DiscreteOperatorBase):
     @property
     def A(self):
         """Return dense matrix."""
-        warnings.warn(
-            "operator.A is deprecated and will be removed in a future version. Use operator.to_dense() instead.",
-            DeprecationWarning,
-        )
-        return self.to_sparse()
+        pass
 
     def to_dense(self):
         """Return dense matrix."""
@@ -443,7 +422,7 @@ class InverseSparseDiscreteBoundaryOperator(_DiscreteOperatorBase):
 
     def _matmat(self, vec):
         """Implemententation of matvec."""
-        return self._solver.solve(vec)
+        pass
 
     def to_dense(self):
         """Return dense matrix."""
@@ -477,7 +456,7 @@ class ZeroDiscreteBoundaryOperator(_DiscreteOperatorBase):
 
     def _matmat(self, x):
         """Multiply operator by a matrix."""
-        return _np.zeros((self.shape[0], x.shape[1]), dtype="float64")
+        pass
 
     def to_dense(self):
         """Return dense matrix."""
@@ -522,15 +501,11 @@ class DiscreteRankOneOperator(_DiscreteOperatorBase):
 
     def _matvec(self, x):
         """Multiply operator by a vector."""
-        if x.ndim > 1:
-            return _np.outer(self._column, _np.dot(self._row, x))
-        else:
-            return self._column * _np.dot(self._row, x)
+        pass
 
     def _rmatvec(self, x):
         """Multiply."""
-        # pylint: disable=protected-access
-        return self._adjoint()._matvec(x)
+        pass
 
     def _transpose(self):
         """Find the transpose."""
@@ -538,7 +513,7 @@ class DiscreteRankOneOperator(_DiscreteOperatorBase):
 
     def _adjoint(self):
         """Find the adjoint."""
-        return DiscreteRankOneOperator(self._row.conjugate(), self._column.conjugate())
+        pass
 
     def to_dense(self):
         """Return dense matrix."""
@@ -647,7 +622,7 @@ class _Solver(object):  # pylint: disable=too-few-public-methods
     @property
     def shape(self):
         """Return the shape of the inverse operator."""
-        return self._shape
+        pass
 
     @property
     def dtype(self):

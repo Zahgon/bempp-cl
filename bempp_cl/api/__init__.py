@@ -153,7 +153,7 @@ def enable_console_logging(level="info"):
 
 def set_logging_level(level):
     """Set the logging level."""
-    LOGGER.setLevel(LOG_LEVEL[level])
+    pass
 
 
 # pylint: disable=too-few-public-methods
